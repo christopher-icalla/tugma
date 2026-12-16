@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/christopher-icalla/tugma/blob/main/collector/schema/event.v1.schema.json",
+  "title": "TUGMA contract event, version 1",
+  "description": "One line of events.jsonl: one event the attestation contract published.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "event_id",
+    "network_passphrase",
+    "contract_id",
+    "type",
+    "ledger",
+    "ledger_closed_at",
+    "transaction",
+    "topics",
+    "data",
+    "decode_error",
+    "raw",
+    "provenance"
+  ],
+  "properties": {
+    "format": {
+      "const": "tugma.contract-event"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "event_id": {
+      "description": "Where the event is on the ledger: a SEP-35 TOID and an index. The same from every RPC. Text order is ledger order.",
+      "type": "string",
+      "pattern": "^\\d{19}-\\d{10}$"
+    },
+    "network_passphrase": {
+      "type": "string"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^C[A-Z2-7]{55}$"
+    },
+    "type": {
+      "description": "The event's first topic. Null when it could not be read.",
+      "enum": [
+        "attested",
+        "countersigned",
+        "signer_changed",
+        null
+      ]
+    },
+    "ledger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ledger_closed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hash",
+        "index",
+        "operation_index"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index": {
+          "description": "Position in the ledger, as the event id states it.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "operation_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "topics": {
+      "description": "The public topics after the name. Null when decode_error is set.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "data": {
+      "description": "The public data. Null when decode_error is set.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "decode_error": {
+      "description": "Why the event doesn't have this contract's shape. It is kept all the same, as raw XDR.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "raw": {
+      "type": "object",
+      "description": "The event's ScVals as base64 XDR. Every field above can be worked out from these.",
+      "additionalProperties": false,
+      "required": [
+        "topics_xdr",
+        "value_xdr"
+      ],
+      "properties": {
+        "topics_xdr": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]+=*$"
+          }
+        },
+        "value_xdr": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+=*$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Who supplied the event and when. Not part of content_sha256.",
+      "additionalProperties": false,
+      "required": [
+        "source_endpoint",
+        "captured_at"
+      ],
+      "properties": {
+        "source_endpoint": {
+          "description": "The RPC that supplied it first. An access key in the address is never written.",
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "attested"
+          },
+          "decode_error": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "topics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "org",
+              "package_id"
+            ],
+            "properties": {
+              "org": {
+                "type": "string"
+              },
+              "package_id": {
+                "type": "string"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "hash",
+              "attester"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "attester": {
+                "type": "string",
+                "pattern": "^[GC][A-Z2-7]{55}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "countersigned"
+          },
+          "decode_error": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "topics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "org",
+              "package_id"
+            ],
+            "properties": {
+              "org": {
+                "type": "string"
+              },
+              "package_id": {
+                "type": "string"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "verifier"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "verifier": {
+                "type": "string",
+                "pattern": "^[GC][A-Z2-7]{55}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "signer_changed"
+          },
+          "decode_error": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "topics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "org"
+            ],
+            "properties": {
+              "org": {
+                "type": "string"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signer",
+              "authorized"
+            ],
+            "properties": {
+              "signer": {
+                "type": "string",
+                "pattern": "^[GC][A-Z2-7]{55}$"
+              },
+              "authorized": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

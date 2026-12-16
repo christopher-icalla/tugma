@@ -1,0 +1,107 @@
+{
+  "format": "tugma.event-archive",
+  "format_version": 1,
+  "archive_version": "1.0.0",
+  "created_at": "2026-12-16T07:10:19.959Z",
+  "notes": "Six synthetic packages attested on a separate Testnet contract for the collector's first capture. No real organization or payment is behind them.",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3",
+  "event_types": [
+    "attested",
+    "countersigned",
+    "signer_changed"
+  ],
+  "coverage": {
+    "from_ledger": 6264247,
+    "through_ledger": 6276272,
+    "complete": true,
+    "ledgers_read": 12026,
+    "ledgers_missing": 0,
+    "segments": [
+      {
+        "from_ledger": 6264247,
+        "through_ledger": 6276272
+      }
+    ],
+    "missing": [],
+    "gaps_detected": []
+  },
+  "events": {
+    "file": "events.jsonl",
+    "format": "tugma.contract-event",
+    "format_version": 1,
+    "count": 17,
+    "by_type": {
+      "attested": 7,
+      "countersigned": 7,
+      "signer_changed": 3
+    },
+    "undecoded": 0,
+    "packages": 6,
+    "first_event_id": "0026956279901630464-0000000000",
+    "last_event_id": "0026956348621103104-0000000000",
+    "bytes": 18867,
+    "sha256": "daaf8c7969dab1091e4521229c62183abb76a0d7948aaf6fd6eec046c21d6e63",
+    "content_sha256": "e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0"
+  },
+  "provenance": {
+    "collector": {
+      "name": "@tugma/collector",
+      "version": "1.0.0",
+      "stellar_sdk": "17.2.0",
+      "node": "24.11.0"
+    },
+    "sources": [
+      {
+        "endpoint": "https://soroban-testnet.stellar.org",
+        "events": 17,
+        "first_captured_at": "2026-12-16T07:10:08.380Z",
+        "last_captured_at": "2026-12-16T07:10:12.820Z"
+      }
+    ],
+    "scans": [
+      {
+        "mode": "collect",
+        "endpoint": "https://soroban-testnet.stellar.org",
+        "from_ledger": 6264247,
+        "through_ledger": 6276256,
+        "pages": 3,
+        "empty_pages": 1,
+        "events_seen": 10,
+        "events_new": 10,
+        "started_at": "2026-12-16T07:10:08.036Z",
+        "ended_at": "2026-12-16T07:10:08.706Z"
+      },
+      {
+        "mode": "collect",
+        "endpoint": "https://soroban-testnet.stellar.org",
+        "from_ledger": 6276257,
+        "through_ledger": 6276271,
+        "pages": 2,
+        "empty_pages": 0,
+        "events_seen": 7,
+        "events_new": 7,
+        "started_at": "2026-12-16T07:10:12.480Z",
+        "ended_at": "2026-12-16T07:10:12.820Z"
+      },
+      {
+        "mode": "replay",
+        "endpoint": "https://soroban-testnet.stellar.org",
+        "from_ledger": 6276247,
+        "through_ledger": 6276272,
+        "pages": 4,
+        "empty_pages": 0,
+        "events_seen": 17,
+        "events_new": 0,
+        "started_at": "2026-12-16T07:10:16.079Z",
+        "ended_at": "2026-12-16T07:10:17.257Z"
+      }
+    ],
+    "pages": 9,
+    "empty_pages": 1
+  },
+  "schemas": {
+    "event": "event.v1.schema.json",
+    "manifest": "manifest.v1.schema.json"
+  }
+}
