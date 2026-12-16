@@ -90,5 +90,9 @@ credentials.json
 # Rust / Soroban
 contracts/target/
 
+# Event collector storage
+collector/*.db
+collector/*.db-journal
+
 # Templates with placeholder values only
 !.env.example
