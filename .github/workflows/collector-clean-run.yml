@@ -1,0 +1,61 @@
+name: Collector clean run
+
+# Collects the published archive's events again on a fresh machine, with no TUGMA credentials, and
+# compares the result with docs/events. Manual only. The RPC keeps events for about 7 days, so this
+# works for an archive's first week; after that it ends with a retention gap, which is the right answer.
+on:
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: Archive folder in docs/events
+        default: v1.0.0
+      source:
+        description: Folder with the transactions behind it
+        default: week-1
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: collector
+    env:
+      ARCHIVE: ../docs/events/${{ inputs.archive }}
+      SOURCE: ../docs/events/${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: collector/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - name: Collect with an empty environment
+        run: |
+          set -euo pipefail
+          contract=$(node -p "require('$SOURCE/transactions.json').contract_id")
+          from=$(node -p "require('$ARCHIVE/manifest.json').coverage.from_ledger")
+          # env -i: the collector sees PATH and nothing else, so no key, token or TUGMA setting can reach it.
+          collect() { env -i PATH="$PATH" node bin/tugma-collect.js "$@" --contract "$contract" --db "$RUNNER_TEMP/events.db"; }
+          collect catch-up --from-ledger "$from" --page-limit 5
+          collect catch-up
+          collect replay --from-ledger "$from" --page-limit 5
+          collect status
+          collect export --out "$RUNNER_TEMP/archive" --archive-version 0.0.1 --notes "Second environment, for comparison only"
+          env -i PATH="$PATH" node bin/tugma-collect.js verify "$RUNNER_TEMP/archive"
+      - name: Compare with the published archive
+        run: node capture/check-archive.js "$RUNNER_TEMP/archive" "$SOURCE/transactions.json" --same-as "$ARCHIVE" --report "$RUNNER_TEMP/second-environment.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-environment
+          path: |
+            ${{ runner.temp }}/second-environment.json
+            ${{ runner.temp }}/archive
