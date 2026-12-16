@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/christopher-icalla/tugma/blob/main/collector/schema/manifest.v1.schema.json",
+  "title": "TUGMA event archive manifest, version 1",
+  "description": "What an archive of contract events covers, where its events came from and how to check it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "archive_version",
+    "created_at",
+    "notes",
+    "network_passphrase",
+    "contract_id",
+    "event_types",
+    "coverage",
+    "events",
+    "provenance",
+    "schemas"
+  ],
+  "properties": {
+    "format": {
+      "const": "tugma.event-archive"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "archive_version": {
+      "description": "A published version never changes. A correction or a longer range is a new version.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "network_passphrase": {
+      "type": "string"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^C[A-Z2-7]{55}$"
+    },
+    "event_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_ledger",
+        "through_ledger",
+        "complete",
+        "ledgers_read",
+        "ledgers_missing",
+        "segments",
+        "missing",
+        "gaps_detected"
+      ],
+      "properties": {
+        "from_ledger": {
+          "description": "The first ledger asked for. Nothing is claimed about earlier ones.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "through_ledger": {
+          "description": "The last ledger read to its end.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "complete": {
+          "description": "True when every ledger in the range was read.",
+          "type": "boolean"
+        },
+        "ledgers_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ledgers_missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "segments": {
+          "description": "The ranges that were read to their end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ledger",
+              "through_ledger"
+            ],
+            "properties": {
+              "from_ledger": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "through_ledger": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "missing": {
+          "description": "The ranges that were not. Events there, if any, are not in this archive.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ledger",
+              "through_ledger"
+            ],
+            "properties": {
+              "from_ledger": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "through_ledger": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "gaps_detected": {
+          "description": "Every time an RPC no longer had ledgers that were needed, even if a later replay closed the gap.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ledger",
+              "through_ledger",
+              "reason",
+              "endpoint",
+              "detected_at"
+            ],
+            "properties": {
+              "from_ledger": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "through_ledger": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reason": {
+                "enum": [
+                  "rpc-retention"
+                ]
+              },
+              "endpoint": {
+                "type": "string"
+              },
+              "detected_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "format",
+        "format_version",
+        "count",
+        "by_type",
+        "undecoded",
+        "packages",
+        "first_event_id",
+        "last_event_id",
+        "bytes",
+        "sha256",
+        "content_sha256"
+      ],
+      "properties": {
+        "file": {
+          "const": "events.jsonl"
+        },
+        "format": {
+          "const": "tugma.contract-event"
+        },
+        "format_version": {
+          "const": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attested",
+            "countersigned",
+            "signer_changed"
+          ],
+          "properties": {
+            "attested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "countersigned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "signer_changed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "undecoded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages": {
+          "description": "Distinct packages with an attested event.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_event_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{19}-\\d{10}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_event_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{19}-\\d{10}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "SHA-256 of events.jsonl.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content_sha256": {
+          "description": "SHA-256 of the records without provenance. Two independent collections of the same ledgers give the same one.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collector",
+        "sources",
+        "scans",
+        "pages",
+        "empty_pages"
+      ],
+      "properties": {
+        "collector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version",
+            "stellar_sdk",
+            "node"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "stellar_sdk": {
+              "type": "string"
+            },
+            "node": {
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "endpoint",
+              "events",
+              "first_captured_at",
+              "last_captured_at"
+            ],
+            "properties": {
+              "endpoint": {
+                "type": "string"
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "first_captured_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+              },
+              "last_captured_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+              }
+            }
+          }
+        },
+        "scans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "endpoint",
+              "from_ledger",
+              "through_ledger",
+              "pages",
+              "empty_pages",
+              "events_seen",
+              "events_new",
+              "started_at",
+              "ended_at"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "collect",
+                  "replay"
+                ]
+              },
+              "endpoint": {
+                "type": "string"
+              },
+              "from_ledger": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "through_ledger": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "pages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "empty_pages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "events_seen": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "events_new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "started_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+              },
+              "ended_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"
+              }
+            }
+          }
+        },
+        "pages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "empty_pages": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "schemas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "manifest"
+      ],
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
