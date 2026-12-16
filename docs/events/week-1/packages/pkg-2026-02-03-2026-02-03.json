@@ -1,0 +1,71 @@
+{
+  "format": "tugma.evidence-package",
+  "format_version": 1,
+  "package_id": "pkg-2026-02-03-2026-02-03",
+  "period_start": "2026-02-03",
+  "period_end": "2026-02-03",
+  "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+  "canonical_hash": "47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f",
+  "hash_algorithm": "sha256",
+  "canonicalization": "json-sorted-keys-compact-utf8",
+  "network": {
+    "name": "TESTNET",
+    "passphrase": "Test SDF Network ; September 2015",
+    "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3"
+  },
+  "manifest": {
+    "counts": {
+      "controls": 5,
+      "evidence": 1,
+      "exceptions": 2,
+      "completeness": 50,
+      "transactions": 6
+    },
+    "period": [
+      "2026-02-03",
+      "2026-02-03"
+    ],
+    "controls": [
+      "CTRL-001",
+      "CTRL-002",
+      "CTRL-003",
+      "CTRL-004",
+      "CTRL-005"
+    ],
+    "evidence": [
+      "evd-0296f703e6:adccf8b8d2e94e19286f382a5e2c67773548a4f0e96b317b39744c78889e821f"
+    ],
+    "test_runs": [
+      "run-10e849a1013e",
+      "run-2de046be747f",
+      "run-30819aad83a5",
+      "run-6cf47cb29d7a",
+      "run-f7086d357040"
+    ],
+    "exceptions": [
+      "EXC-CTRL-005-TX-SYN-2A65B7",
+      "EXC-CTRL-005-TX-SYN-3290A7"
+    ],
+    "remediations": [
+      "rem-618d1c27dc10",
+      "rem-9f6e733c87c0"
+    ],
+    "requirements": [
+      "req-synthetic-1",
+      "req-synthetic-2",
+      "req-synthetic-3"
+    ],
+    "transactions": [
+      "TX-SYN-2A65B7",
+      "TX-SYN-3290A7",
+      "TX-SYN-3CE74B",
+      "TX-SYN-71DB8F",
+      "TX-SYN-78EA40",
+      "TX-SYN-DE9F87"
+    ],
+    "regulatory_sources": [
+      "src-synthetic"
+    ]
+  },
+  "canonical_manifest": "{\"controls\":[\"CTRL-001\",\"CTRL-002\",\"CTRL-003\",\"CTRL-004\",\"CTRL-005\"],\"counts\":{\"completeness\":50,\"controls\":5,\"evidence\":1,\"exceptions\":2,\"transactions\":6},\"evidence\":[\"evd-0296f703e6:adccf8b8d2e94e19286f382a5e2c67773548a4f0e96b317b39744c78889e821f\"],\"exceptions\":[\"EXC-CTRL-005-TX-SYN-2A65B7\",\"EXC-CTRL-005-TX-SYN-3290A7\"],\"period\":[\"2026-02-03\",\"2026-02-03\"],\"regulatory_sources\":[\"src-synthetic\"],\"remediations\":[\"rem-618d1c27dc10\",\"rem-9f6e733c87c0\"],\"requirements\":[\"req-synthetic-1\",\"req-synthetic-2\",\"req-synthetic-3\"],\"test_runs\":[\"run-10e849a1013e\",\"run-2de046be747f\",\"run-30819aad83a5\",\"run-6cf47cb29d7a\",\"run-f7086d357040\"],\"transactions\":[\"TX-SYN-2A65B7\",\"TX-SYN-3290A7\",\"TX-SYN-3CE74B\",\"TX-SYN-71DB8F\",\"TX-SYN-78EA40\",\"TX-SYN-DE9F87\"]}"
+}
