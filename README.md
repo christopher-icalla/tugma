@@ -37,6 +37,7 @@ TUGMA continuously tests actual payment operations against regulatory and organi
 | **Browser verifier** (GitHub Pages) | [christopher-icalla.github.io/tugma/verifier/web](https://christopher-icalla.github.io/tugma/verifier/web/) |
 | Project site (GitHub Pages) | [christopher-icalla.github.io/tugma](https://christopher-icalla.github.io/tugma/), published from [`site/`](site/) by [`jekyll-gh-pages.yml`](.github/workflows/jekyll-gh-pages.yml) |
 | Command-line verifier | [`verifier/`](verifier/): `node bin/tugma-verify.js <package.json>` |
+| Event collector and archives | [`collector/`](collector/): `node bin/tugma-collect.js catch-up` · [published archives](docs/events/README.md) |
 | Contract source | [`contracts/contracts/attestation/src/lib.rs`](contracts/contracts/attestation/src/lib.rs) |
 
 ---
@@ -119,6 +120,7 @@ A worked example ships with the demo data. Transaction **TX-847291** was process
 - **On-chain attestation (Soroban).** Users sign with their own Freighter wallet: one authorized signer attests the package hash and a different one countersigns. Versions are append-only, and anyone can look up a hash on the public `/stellar` page.
 - **Independent verification.** A finalized package downloads in canonical form, and the open-source verifier (`verifier/`, command line and browser) rebuilds its canonical JSON, recalculates the SHA-256 and reads the attestation straight from the Testnet contract through Soroban RPC, without calling TUGMA's API. A match proves package integrity, not that the contents are true. See [docs/verify-a-package.md](docs/verify-a-package.md).
 - **Verifier toolkit.** `tugma-verify batch` checks a folder of packages at once (also in the browser by choosing several files), `diff` shows what changed between two package versions, and `signers` audits who attested and countersigned every version and whether those wallets are still authorized.
+- **Event archives.** A standalone collector copies the contract's `attested`, `countersigned` and `signer_changed` events into durable storage before the RPC drops them (after about 7 days), and publishes them as versioned JSON Lines with a manifest of what is covered, what is missing and where it came from. It needs no TUGMA credentials. See [docs/collect-events.md](docs/collect-events.md).
 - **Two-party attestation (optional, Testnet only).** A dedicated attestation account whose signers and thresholds (`setOptions`) need both TUGMA's key and an independent reviewer's key. TUGMA builds and signs the attestation on its server, the reviewer signs it in their own wallet through Stellar Wallets Kit, and the verifier shows both signers. Off unless configured; see [docs/two-party-attestation.md](docs/two-party-attestation.md).
 - **Signed exports.** A user's linked Freighter wallet can sign the exported file (SEP-53), so a verifier also sees which account exported this exact package.
 - **Version history.** The verifier lists every attested version of a package and marks the one the file matches.
@@ -277,6 +279,7 @@ The same checks run in the browser, hosted at [christopher-icalla.github.io/tugm
 │       └── pages/               public/, auth/, app/
 ├── contracts/                   Soroban attestation registry (Rust)
 ├── verifier/                    standalone package verifier: CLI, browser page, shared test vectors
+├── collector/                   standalone contract event collector and archive publisher
 ├── docs/                        on-chain footprint, verifying a package, README images
 ├── site/                        GitHub Pages landing page
 ├── memory/PRD.md                product requirements
