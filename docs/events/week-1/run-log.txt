@@ -1,0 +1,71 @@
+# Killed with SIGKILL just after page 3 was committed (test/crash-child.js)
+
+$ node test/crash-child.js after 3 catch-up --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5 --from-ledger 6264247
+Reading CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+  from https://soroban-testnet.stellar.org into events.db
+  ledgers 6264247 to 6274246: no events
+  ledgers 6274247 to 6276251: 5 events, 5 new
+[exit 1]
+
+$ node bin/tugma-collect.js status --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5
+Contract   CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+Events     10 (2 signer_changed, 4 attested, 4 countersigned)
+Content    d5c2ff111eba4eed0ff7f97848caeddd30c541ff418dc7ae0cccbf418da3ccd8
+Covered    ledgers 6264247 to 6276256
+Missing    none
+Next       ledger 6276257, saved 2026-12-16T07:10:08.706Z (commit 3)
+[exit 0]
+
+# Restarted with the same command
+
+$ node bin/tugma-collect.js catch-up --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5 --from-ledger 6264247
+Reading CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+  from https://soroban-testnet.stellar.org into events.db
+  ledgers 6276257 to 6276261: 5 events, 5 new
+  ledgers 6276262 to 6276271: 2 events, 2 new
+Done: 2 pages (0 empty), 7 events seen, 7 new, 17 stored.
+[exit 0]
+
+$ node bin/tugma-collect.js replay --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5 --from-ledger 6276247
+Reading CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+  from https://soroban-testnet.stellar.org into events.db
+  ledgers 6276247 to 6276251: 5 events, 0 new
+  ledgers 6276252 to 6276256: 5 events, 0 new
+  ledgers 6276257 to 6276261: 5 events, 0 new
+  ledgers 6276262 to 6276272: 2 events, 0 new
+Done: 4 pages (0 empty), 17 events seen, 0 new, 17 stored.
+[exit 0]
+
+$ node bin/tugma-collect.js status --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5
+Contract   CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+Events     17 (3 signer_changed, 7 attested, 7 countersigned)
+Content    e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0
+Covered    ledgers 6264247 to 6276272
+Missing    none
+Next       ledger 6276272, saved 2026-12-16T07:10:12.820Z (commit 5)
+[exit 0]
+
+$ node bin/tugma-collect.js export --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --db events.db --page-limit 5 --out ../docs/events/v1.0.0 --archive-version 1.0.0 --notes Six synthetic packages attested on a separate Testnet contract for the collector's first capture. No real organization or payment is behind them.
+Exported 17 events of 6 packages to ../docs/events/v1.0.0
+  ledgers 6264247 to 6276272, complete
+  content e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0
+[exit 0]
+
+$ node bin/tugma-collect.js verify ../docs/events/v1.0.0
+VALID: archive 1.0.0 is whole and consistent.
+  [ok] Format: expected tugma.event-archive v1
+  [ok] Records: 17 events, each rebuilt from its XDR, in ledger order, none twice
+  [ok] Manifest totals: SHA-256 daaf8c7969dab1091e4521229c62183abb76a0d7948aaf6fd6eec046c21d6e63
+  [ok] Sources: each source's count and times match the records
+  [ok] Coverage: ledgers 6264247 to 6276272, all read
+  [ok] Events within coverage: every event is from a covered ledger
+[exit 0]
+
+$ node capture/check-archive.js ../docs/events/v1.0.0 ../docs/events/week-1/transactions.json
+[ok] The archive verifies on its own: 6 checks
+[ok] Same contract: CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+[ok] Every transaction's event is there: 17 of 17
+[ok] Nothing else is: 17 events, all expected, none twice
+[ok] At least 5 packages were attested and countersigned: 6 packages
+[ok] The package files have the hashes the events carry: 7 files
+[exit 0]
