@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "checked_at": "2026-12-16T07:12:44.480Z",
+  "environment": {
+    "platform": "linux x64",
+    "node": "22.23.5",
+    "github_run": "https://github.com/christopher-icalla/tugma/actions/runs/49741609211",
+    "commit": "8d898f386b1695a3a4afab66b2fbe4041a66f342"
+  },
+  "checks": [
+    {
+      "name": "The archive verifies on its own",
+      "ok": true,
+      "detail": "6 checks"
+    },
+    {
+      "name": "Same contract",
+      "ok": true,
+      "detail": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3"
+    },
+    {
+      "name": "Every transaction's event is there",
+      "ok": true,
+      "detail": "17 of 17"
+    },
+    {
+      "name": "Nothing else is",
+      "ok": true,
+      "detail": "17 events, all expected, none twice"
+    },
+    {
+      "name": "At least 5 packages were attested and countersigned",
+      "ok": true,
+      "detail": "6 packages"
+    },
+    {
+      "name": "The package files have the hashes the events carry",
+      "ok": true,
+      "detail": "7 files"
+    },
+    {
+      "name": "Same content as the other archive",
+      "ok": true,
+      "detail": "e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0 and e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0"
+    }
+  ],
+  "content_sha256": "e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0",
+  "events": 17,
+  "coverage": {
+    "from_ledger": 6264247,
+    "through_ledger": 6276301,
+    "complete": true
+  },
+  "pages": 10,
+  "empty_pages": 2,
+  "sources": [
+    {
+      "endpoint": "https://soroban-testnet.stellar.org",
+      "events": 17,
+      "first_captured_at": "2026-12-16T07:12:41.403Z",
+      "last_captured_at": "2026-12-16T07:12:41.628Z"
+    }
+  ]
+}

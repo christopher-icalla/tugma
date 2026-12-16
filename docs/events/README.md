@@ -21,5 +21,6 @@ The events were made for this archive on December 16, 2026, on a separate deploy
 | `transactions.json` | Every transaction the script sent, and the event each should have caused |
 | `packages/` | The evidence packages whose hashes were attested. They also check with the [package verifier](../verify-a-package.md), with `--contract` set to the one above |
 | `run-log.txt` | The capture: killed after its third page, restarted, replayed, exported and checked. Node's notice that its SQLite module is experimental is left out |
+| `second-environment.json` | The same ledgers collected again on a clean machine ([run](https://github.com/christopher-icalla/tugma/actions/runs/49741609211)), with no variable but `PATH` set: the content SHA-256 is identical |
 
 The capture started 12,000 ledgers before the contract existed, so its first page was empty, and used 5 events per page.
