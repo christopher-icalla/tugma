@@ -423,6 +423,69 @@ describe('Stellar attestation (Freighter flow against the contract stand-in)', (
   });
 });
 
+
+describe('reference provenance', () => {
+  // Runs after the Stellar attestation suite: the package's version 1 is on-chain.
+  const listed = async (id: string) =>
+    (await agents.auditor.get('/api/evidence-packages')).body.packages.find((x: { id: string }) => x.id === id);
+
+  it('marks confirmed, unconfirmed and missing references, and corroborates on sync', async () => {
+    const prisma = app.get(PrismaService);
+    const pkg = await prisma.evidencePackage.findFirstOrThrow({
+      where: { organization_id: DEMO_ORG_ID, period_start: '2026-02-01', period_end: '2026-02-28' },
+    });
+    const pkgId = pkg.id;
+    const row = await prisma.stellarAttestation.findFirstOrThrow({ where: { evidence_package_id: pkgId, version: 1 } });
+    const where = { id: row.id };
+    const hash = row.transaction_hash!;
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+
+    // A hash with no recorded source (as before provenance was tracked) is unconfirmed.
+    await prisma.stellarAttestation.update({ where, data: { reference_source: null, reference_confirmed_at: null } });
+    let p = await listed(pkgId);
+    expect(p.attestations[0].provenance).toMatchObject({ status: 'UNCONFIRMED', source: null });
+    expect(p.provenance_summary).toEqual({ CONFIRMED: 0, UNCONFIRMED: 1, GAP: 0 });
+
+    // Sync matches it to the Attested event: confirmed from the RPC, same hash.
+    const synced = await agents.compliance.post(`/api/stellar/packages/${pkgId}/sync`);
+    expect(synced.body.attestations[0]).toMatchObject({ transaction_hash: hash, provenance: { status: 'CONFIRMED', source: 'RPC_EVENT' } });
+    expect((await listed(pkgId)).stellar.provenance.status).toBe('CONFIRMED');
+
+    // A recorded hash the event contradicts is a conflict: kept, reported, not confirmed.
+    const wrong = 'e'.repeat(64);
+    await prisma.stellarAttestation.update({ where, data: { transaction_hash: wrong, reference_source: null, reference_confirmed_at: null } });
+    const conflict = await agents.compliance.post(`/api/stellar/packages/${pkgId}/sync`);
+    expect(conflict.body.attestations[0].transaction_hash).toBe(wrong);
+    expect(conflict.body.attestations[0].provenance.status).toBe('UNCONFIRMED');
+    expect(conflict.body.attestations[0].provenance.note).toContain(hash);
+    expect(conflict.body.message).toMatch(/version\(s\) 1 could not be confirmed/);
+
+    // Past RPC retention: an unconfirmed hash stays unconfirmed, and a missing one is a gap.
+    soroban.eventsExpired = true;
+    try {
+      await prisma.stellarAttestation.update({ where, data: { transaction_hash: hash } });
+      const stale = await agents.compliance.post(`/api/stellar/packages/${pkgId}/sync`);
+      expect(stale.body.attestations[0].provenance).toMatchObject({ status: 'UNCONFIRMED' });
+      expect(stale.body.attestations[0].provenance.note).toMatch(/no longer holds events/);
+
+      await prisma.stellarAttestation.deleteMany({ where: { evidence_package_id: pkgId } });
+      const gap = await agents.compliance.post(`/api/stellar/packages/${pkgId}/sync`);
+      expect(gap.body.attestations[0]).toMatchObject({ transaction_hash: null, provenance: { status: 'GAP' } });
+      expect((await listed(pkgId)).provenance_summary).toEqual({ CONFIRMED: 0, UNCONFIRMED: 0, GAP: 1 });
+    } finally {
+      soroban.eventsExpired = false;
+    }
+
+    // Once events are readable again, the gap closes with a confirmed reference.
+    const back = await agents.compliance.post(`/api/stellar/packages/${pkgId}/sync`);
+    expect(back.body.attestations[0]).toMatchObject({ transaction_hash: hash, provenance: { status: 'CONFIRMED', source: 'RPC_EVENT' } });
+
+    const timeline = await agents.auditor.get(`/api/evidence-packages/${pkgId}/timeline`);
+    const attested = timeline.body.events.filter((e: { kind: string }) => e.kind === 'attested');
+    expect(attested[0].provenance.status).toBe('CONFIRMED');
+  });
+});
+
 describe('HTTP hardening', () => {
   const http = () => request(app.getHttpServer());
 
