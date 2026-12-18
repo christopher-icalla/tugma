@@ -357,6 +357,45 @@ export class AttestationService {
     return { pending_id: pending.id, action, xdr: xdrB64, ...this.publicConfig() };
   }
 
+  /**
+   * The transaction reference to store for one on-chain version. Contract state has
+   * no transaction hash, so it comes from the local record or from the Attested
+   * event in the ledger the contract stored (matched on organization, package,
+   * version and canonical hash).
+   *
+   * - A confirmed reference is kept as it is: sync never downgrades one.
+   * - An unconfirmed hash is checked against the event. A match confirms it; a
+   *   different transaction is a conflict, reported and left unconfirmed; no event
+   *   (past RPC retention) leaves it unconfirmed. The recorded hash is never blanked.
+   * - With no local hash, the event's hash is a confirmed RPC_EVENT reference, and
+   *   without one the version is a coverage gap.
+   */
+  private async corroborate(existing: StellarAttestation | null, chain: OnChainAttestation) {
+    if (existing?.transaction_hash && existing.reference_source && existing.reference_confirmed_at) {
+      return {
+        transaction_hash: existing.transaction_hash, reference_source: existing.reference_source,
+        reference_confirmed_at: existing.reference_confirmed_at, reference_note: null,
+      };
+    }
+    const found = await this.soroban.findAttestTxHash(chain.org, chain.package_id, chain.version, chain.hash, chain.attested_ledger);
+    const recorded = existing?.transaction_hash ?? null;
+    if (found && (!recorded || recorded === found)) {
+      return { transaction_hash: found, reference_source: 'RPC_EVENT', reference_confirmed_at: new Date(), reference_note: null };
+    }
+    if (recorded) {
+      return {
+        transaction_hash: recorded, reference_source: null, reference_confirmed_at: null,
+        reference_note: found
+          ? `Conflict: the Attested event at ledger ${chain.attested_ledger} was emitted by transaction ${found}, not the recorded one.`
+          : `Could not be corroborated: the RPC no longer holds events for ledger ${chain.attested_ledger}.`,
+      };
+    }
+    return {
+      transaction_hash: null, reference_source: null, reference_confirmed_at: null,
+      reference_note: `No transaction hash: the RPC no longer holds events for ledger ${chain.attested_ledger}. The ledger still locates this version.`,
+    };
+  }
+
   private async upsertFromChain(pkg: EvidencePackage, chain: OnChainAttestation) {
     const users = await this.prisma.user.findMany({ where: { stellar_address: { in: [chain.attester, chain.verifier ?? ''] } } });
     const byAddress = new Map(users.map((u) => [u.stellar_address, u]));
@@ -365,11 +404,7 @@ export class AttestationService {
     const existing = await this.prisma.stellarAttestation.findUnique({
       where: { evidence_package_id_version: { evidence_package_id: pkg.id, version: chain.version } },
     });
-    // Contract state has no transaction hash. Keep the one recorded at submit time;
-    // otherwise recover it from the Attested event in the ledger the contract stored.
-    const transactionHash =
-      existing?.transaction_hash ??
-      (await this.soroban.findAttestTxHash(chain.org, chain.package_id, chain.version, chain.hash, chain.attested_ledger));
+    const reference = await this.corroborate(existing, chain);
     // A version attested by the two-party attestation account stays CO_SIGNED until someone countersigns it.
     const multisig = existing?.verification_status === 'CO_SIGNED' || (!!this.signer.settings && chain.attester === this.signer.settings.account);
     const onchain = {
@@ -382,7 +417,7 @@ export class AttestationService {
     if (existing) {
       return this.prisma.stellarAttestation.update({
         where: { id: existing.id },
-        data: { ...onchain, ...(transactionHash ? { transaction_hash: transactionHash } : {}) },
+        data: { ...onchain, ...reference },
       });
     }
     return this.prisma.stellarAttestation.create({
@@ -391,7 +426,7 @@ export class AttestationService {
         contract_id: this.soroban.contractId, version: chain.version, attester_user_id: attester?.id ?? null,
         attester_name: attester?.name ?? (multisig ? 'TUGMA + independent reviewer' : 'External signer'),
         ...(multisig ? { multisig_signers: await this.multisigSigners(chain.hash) } : {}),
-        transaction_hash: transactionHash, // recovered from the Attested event; null only past RPC retention
+        ...reference, // recovered from the Attested event; null only past RPC retention
         submitted_at: new Date(chain.attested_at),
       },
     });
