@@ -12,6 +12,9 @@ import { addr, bytes32, isAccountId, OnChainAttestation, SorobanService, str, u3
 import { TugmaSigner } from './tugma-signer';
 import { provenanceSummary, referenceProvenance } from './reference-provenance';
 
+/** An attestation row with its reference provenance (see reference-provenance.ts). */
+const withProvenance = <T extends StellarAttestation>(row: T) => ({ ...row, provenance: referenceProvenance(row) });
+
 const PENDING_TTL_MS = 5 * 60_000;
 const CHALLENGE_TTL_S = 5 * 60;
 
@@ -53,7 +56,8 @@ export class AttestationService {
     const cfg = config();
     const cosigns = await this.latestCosigns(packages.map((p) => p.id));
     return packages.map((p) => {
-      const attestations = rows.filter((a) => a.evidence_package_id === p.id);
+      const own = rows.filter((a) => a.evidence_package_id === p.id);
+      const attestations = own.map(withProvenance);
       const latest = attestations[0];
       const stellar = latest
         ? { ...latest, hash_matches_package: latest.attestation_hash === p.canonical_hash }
@@ -62,7 +66,7 @@ export class AttestationService {
             attestation_hash: p.canonical_hash, transaction_hash: null, ledger: null, stellar_account: null,
             submitted_at: null, verified_at: null, verification_status: 'NOT_SUBMITTED', hash_matches_package: false,
           };
-      return { ...p, stellar, attestations, ...(cosigns ? { cosign: cosigns.get(p.id) ?? null } : {}) };
+      return { ...p, stellar, attestations, provenance_summary: provenanceSummary(own), ...(cosigns ? { cosign: cosigns.get(p.id) ?? null } : {}) };
     });
   }
 
@@ -298,7 +302,7 @@ export class AttestationService {
     if (unconfirmed.length) {
       message += ` The recorded transaction hash of version(s) ${unconfirmed.join(', ')} could not be confirmed against the network.`;
     }
-    return { message, attestations: rows };
+    return { message, attestations: rows.map(withProvenance) };
   }
 
   /** Public lookup of a package hash against the contract. */
