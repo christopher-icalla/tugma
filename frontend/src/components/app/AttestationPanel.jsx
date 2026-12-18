@@ -8,6 +8,7 @@ import { can } from "@/lib/perms";
 import { StatusBadge } from "@/components/StatusBadge";
 import { shortDate } from "@/components/app/shared";
 import { explorerContract, explorerTx, shortKey, signAndSubmit } from "@/lib/stellar";
+import ProvenanceBadge, { ProvenanceLegend, ProvenanceNote } from "@/components/app/ProvenanceBadge";
 
 const errorText = (e) => formatApiErrorDetail(e.response?.data?.detail ?? e.message);
 
@@ -102,6 +103,15 @@ export default function AttestationPanel({ pkg, stellarConfig, onChange }) {
           {coSigned && <Item k="Signed by reviewer" v={shortKey(signerKey("reviewer")) || "—"} />}
           <Item k="Ledger" v={st.ledger} />
           <Item k="Attest tx" v={<TxLink explorer={explorer} hash={st.transaction_hash} />} />
+          {st.provenance && (
+            <div className="border-b border-slate-800/60 pb-1.5">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-slate-500">Reference</dt>
+                <dd><ProvenanceBadge provenance={st.provenance} testid={`provenance-${pkg.id}`} /></dd>
+              </div>
+              <ProvenanceNote provenance={st.provenance} />
+            </div>
+          )}
           <Item k="Countersigned by" v={st.verifier_address ? `${st.verifier_name} · ${shortKey(st.verifier_address)}` : coSigned ? "Not needed: both keys were required (2-of-2)" : "Awaiting independent signer"} />
           {st.countersign_tx_hash && <Item k="Countersign tx" v={<TxLink explorer={explorer} hash={st.countersign_tx_hash} />} />}
           {st.verified_at && <Item k="Verified" v={shortDate(st.verified_at)} />}
@@ -189,12 +199,18 @@ export default function AttestationPanel({ pkg, stellarConfig, onChange }) {
         </a>
       )}
 
+      {attested && st.provenance && <ProvenanceLegend />}
+
       {pkg.attestations?.length > 1 && (
         <details className="mt-3">
           <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-slate-500">Earlier versions ({pkg.attestations.length - 1})</summary>
           <ul className="mt-2 space-y-1 font-mono text-[11px] text-slate-400">
             {pkg.attestations.slice(1).map((a) => (
-              <li key={a.id}>v{a.version} · {a.verification_status} · {a.attestation_hash.slice(0, 16)}… · <TxLink explorer={explorer} hash={a.transaction_hash} /></li>
+              <li key={a.id} className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span>v{a.version} · {a.verification_status} · {a.attestation_hash.slice(0, 16)}… ·</span>
+                <TxLink explorer={explorer} hash={a.transaction_hash} />
+                <ProvenanceBadge provenance={a.provenance} testid={`provenance-${pkg.id}-v${a.version}`} />
+              </li>
             ))}
           </ul>
         </details>
