@@ -36,4 +36,19 @@ describe('package timeline', () => {
     expect(events.map((e) => e.kind)).toEqual(['generated', 'attested']);
     expect(events[1].link).toBeNull();
   });
+
+  it('marks each attested version with its reference provenance', () => {
+    const base = { attestation_hash: 'ab'.repeat(32), attester_name: 'Ana', attester_address: 'GANA', submitted_at: t('10T02:00:00'),
+      verifier_name: null, verifier_address: null, countersign_tx_hash: null, countersign_ledger: null, verified_at: null };
+    const events = buildTimeline(pkg, [], [
+      { ...base, version: 1, transaction_hash: 'f1'.repeat(32), ledger: 100, reference_source: 'SUBMISSION', reference_confirmed_at: t('10T02:00:00') },
+      { ...base, version: 2, transaction_hash: 'f2'.repeat(32), ledger: 200 },
+      { ...base, version: 3, transaction_hash: null, ledger: 300 },
+    ], 'https://stellar.expert/explorer/testnet');
+
+    const attested = events.filter((e) => e.kind === 'attested');
+    expect(attested.map((e) => e.provenance?.status)).toEqual(['CONFIRMED', 'UNCONFIRMED', 'GAP']);
+    expect(attested[0].provenance).toMatchObject({ source: 'SUBMISSION' });
+    expect(events.filter((e) => e.kind !== 'attested').every((e) => e.provenance === undefined)).toBe(true);
+  });
 });

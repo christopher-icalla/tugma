@@ -5,6 +5,8 @@
  * the transaction hash and ledger; the rest come from the audit log, including
  * the two-party (multisig) steps: signed by TUGMA, then by the reviewer.
  */
+import { Provenance, referenceProvenance } from '../stellar/reference-provenance';
+
 type Pkg = { id: string; generated_at: Date; generated_by: string | null; canonical_hash: string };
 type Audit = { action: string; user_name: string | null; user_role: string | null; timestamp: Date; after_state: unknown };
 type Attestation = {
@@ -13,6 +15,7 @@ type Attestation = {
   verifier_name: string | null; verifier_address: string | null;
   countersign_tx_hash: string | null; countersign_ledger: number | null; verified_at: Date | null;
   verification_status?: string; multisig_signers?: unknown;
+  reference_source?: string | null; reference_confirmed_at?: Date | null; reference_note?: string | null;
 };
 
 export type TimelineEvent = {
@@ -24,6 +27,8 @@ export type TimelineEvent = {
   tx_hash: string | null;
   ledger: number | null;
   link: string | null;
+  /** Attested events only: whether the transaction reference is confirmed, unconfirmed or missing. */
+  provenance?: Provenance;
 };
 
 const ORDER: Record<TimelineEvent['kind'], number> = { generated: 0, cosign: 1, attested: 2, countersigned: 3, synced: 4, exported: 5 };
@@ -82,6 +87,7 @@ export function buildTimeline(pkg: Pkg, audits: Audit[], attestations: Attestati
         : `${s.attester_name} · ${s.attester_address}`,
       detail: `SHA-256 ${s.attestation_hash}`,
       tx_hash: s.transaction_hash, ledger: s.ledger, link: tx(s.transaction_hash),
+      provenance: referenceProvenance(s),
     });
     if (s.verified_at) {
       events.push({
