@@ -1,6 +1,7 @@
 import React from "react";
 import { ExternalLink, History } from "lucide-react";
 import { api } from "@/lib/api";
+import ProvenanceBadge, { ProvenanceNote } from "@/components/app/ProvenanceBadge";
 
 const DOT = {
   generated: "bg-sky-400",
@@ -42,7 +43,10 @@ export default function PackageTimeline({ pkg }) {
             <li key={`${e.kind}-${e.at}-${i}`} className="relative">
               <span className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ${DOT[e.kind] || "bg-slate-500"}`} />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm text-slate-200">{e.title}</p>
+                <p className="flex flex-wrap items-center gap-2 text-sm text-slate-200">
+                  {e.title}
+                  <ProvenanceBadge provenance={e.provenance} testid={`timeline-provenance-${pkg.id}-${i}`} />
+                </p>
                 <p className="font-mono text-[11px] text-slate-500">{when(e.at)}</p>
               </div>
               {e.actor && <p className="mt-0.5 break-all font-mono text-[11px] text-slate-400">{e.actor}</p>}
@@ -53,6 +57,7 @@ export default function PackageTimeline({ pkg }) {
                 </a>
               )}
               {!e.link && e.ledger && <p className="mt-1 font-mono text-[11px] text-slate-500">Ledger {e.ledger} (transaction hash not recorded)</p>}
+              {e.provenance && e.provenance.status !== "CONFIRMED" && <ProvenanceNote provenance={e.provenance} />}
             </li>
           ))}
         </ol>
