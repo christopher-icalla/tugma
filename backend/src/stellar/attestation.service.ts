@@ -10,6 +10,7 @@ import { config } from '../config';
 import { PrismaService } from '../prisma.service';
 import { addr, bytes32, isAccountId, OnChainAttestation, SorobanService, str, u32 } from './soroban.service';
 import { TugmaSigner } from './tugma-signer';
+import { provenanceSummary, referenceProvenance } from './reference-provenance';
 
 const PENDING_TTL_MS = 5 * 60_000;
 const CHALLENGE_TTL_S = 5 * 60;
@@ -284,12 +285,19 @@ export class AttestationService {
       const chain = await this.soroban.get(onchainOrgId, pkg.id, version);
       if (chain) rows.push(await this.upsertFromChain(pkg, chain));
     }
-    const missing = rows.filter((r) => !r.transaction_hash).map((r) => r.version);
-    await this.audit.record(user, 'package:sync', 'evidence_package', pkg.id, null, { versions: count, missing_transaction_hash: missing });
-    const message = missing.length
-      ? `Synced ${count} on-chain version(s). The transaction hash of version(s) ${missing.join(', ')} could not be recovered: ` +
-        'the Stellar RPC no longer holds events for that ledger. The ledger number still locates it.'
-      : `Synced ${count} on-chain version(s).`;
+    const missing = rows.filter((r) => referenceProvenance(r).status === 'GAP').map((r) => r.version);
+    const unconfirmed = rows.filter((r) => referenceProvenance(r).status === 'UNCONFIRMED').map((r) => r.version);
+    await this.audit.record(user, 'package:sync', 'evidence_package', pkg.id, null, {
+      versions: count, missing_transaction_hash: missing, unconfirmed_reference: unconfirmed, provenance: provenanceSummary(rows),
+    });
+    let message = `Synced ${count} on-chain version(s).`;
+    if (missing.length) {
+      message += ` The transaction hash of version(s) ${missing.join(', ')} could not be recovered: ` +
+        'the Stellar RPC no longer holds events for that ledger. The ledger number still locates it.';
+    }
+    if (unconfirmed.length) {
+      message += ` The recorded transaction hash of version(s) ${unconfirmed.join(', ')} could not be confirmed against the network.`;
+    }
     return { message, attestations: rows };
   }
 
