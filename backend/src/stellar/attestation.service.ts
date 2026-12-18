@@ -248,6 +248,8 @@ export class AttestationService {
           contract_id: this.soroban.contractId, version, attestation_hash: String(params.hash),
           attester_address: user.stellar_address!, attester_user_id: user.id, attester_name: user.name,
           transaction_hash: result.hash, ledger: result.ledger, submitted_at: new Date(), verification_status: 'ATTESTED',
+          // The network confirmed this exact envelope, so its hash is a confirmed reference.
+          reference_source: 'SUBMISSION', reference_confirmed_at: new Date(),
         },
       });
       await this.audit.record(user, 'package:attest', 'evidence_package', pkg.id, null, {
