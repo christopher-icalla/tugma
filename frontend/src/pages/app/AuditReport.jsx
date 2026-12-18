@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { packageQrText, verifierLink } from "@/lib/verifier";
+import { PROVENANCE, SOURCE_LABEL } from "@/components/app/ProvenanceBadge";
 
 const PRINT_CSS = `
 @page { size: A4; margin: 14mm; }
@@ -101,6 +102,15 @@ export default function AuditReport() {
                   <dt className="text-slate-500">Attested</dt>
                   <dd>Version {latest.version} on {time(latest.submitted_at)} by {latest.attester_name}<br />
                     <span className="break-all font-mono">ledger {latest.ledger}{latest.transaction_hash ? ` · tx ${latest.transaction_hash}` : ""}</span></dd>
+                  {latest.provenance && (
+                    <>
+                      <dt className="text-slate-500">Transaction reference</dt>
+                      <dd data-testid="report-provenance">{PROVENANCE[latest.provenance.status]?.label ?? latest.provenance.status}
+                        {latest.provenance.status === "CONFIRMED" && latest.provenance.source ? `, ${SOURCE_LABEL[latest.provenance.source]}` : ""}
+                        {latest.provenance.confirmed_at ? ` on ${time(latest.provenance.confirmed_at)}` : ""}
+                        <br /><span className="text-slate-600">{latest.provenance.status === "CONFIRMED" ? PROVENANCE.CONFIRMED.meaning : latest.provenance.note || PROVENANCE[latest.provenance.status]?.meaning}</span></dd>
+                    </>
+                  )}
                   <dt className="text-slate-500">Countersigned</dt>
                   <dd>{latest.verified_at
                     ? <>{time(latest.verified_at)} by {latest.verifier_name}<br /><span className="break-all font-mono">ledger {latest.countersign_ledger}{latest.countersign_tx_hash ? ` · tx ${latest.countersign_tx_hash}` : ""}</span></>
