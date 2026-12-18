@@ -188,6 +188,7 @@ export class CosignService {
         contract_id: this.soroban.contractId, version, attestation_hash: row.canonical_hash,
         attester_address: row.attestation_account, attester_user_id: row.requested_by_id, attester_name: COSIGNED_BY,
         transaction_hash: result.hash, ledger: result.ledger, submitted_at: new Date(), verification_status: 'CO_SIGNED',
+        reference_source: 'SUBMISSION', reference_confirmed_at: new Date(),
         multisig_signers: [{ role: 'tugma', key: row.tugma_signer }, { role: 'reviewer', key: row.reviewer_signer }],
       },
     });
