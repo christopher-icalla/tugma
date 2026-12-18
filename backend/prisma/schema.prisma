@@ -369,6 +369,14 @@ model StellarAttestation {
   verification_status String
   // Two-party attestation only: [{ role: "tugma" | "reviewer", key: "G..." }]
   multisig_signers    Json?
+  // Where transaction_hash came from: SUBMISSION (the confirmed result of a submit
+  // through TUGMA) or RPC_EVENT (the Attested event at the ledger the contract
+  // stored). Null when unknown: recorded before this was tracked, or never found.
+  reference_source       String?
+  // When the reference was confirmed against the network; null while unconfirmed.
+  reference_confirmed_at DateTime?
+  // Why a reference is unconfirmed or missing (a conflict, or past RPC retention).
+  reference_note         String?
 
   @@unique([evidence_package_id, version])
   @@map("stellar_attestations")
