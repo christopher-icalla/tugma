@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { packageQrText, verifierLink } from "@/lib/verifier";
-import { PROVENANCE, SOURCE_LABEL } from "@/components/app/ProvenanceBadge";
+import { PROVENANCE, SOURCE_LABEL, SOURCE_MEANING } from "@/components/app/ProvenanceBadge";
 
 const PRINT_CSS = `
 @page { size: A4; margin: 14mm; }
@@ -108,7 +108,12 @@ export default function AuditReport() {
                       <dd data-testid="report-provenance">{PROVENANCE[latest.provenance.status]?.label ?? latest.provenance.status}
                         {latest.provenance.status === "CONFIRMED" && latest.provenance.source ? `, ${SOURCE_LABEL[latest.provenance.source]}` : ""}
                         {latest.provenance.confirmed_at ? ` on ${time(latest.provenance.confirmed_at)}` : ""}
-                        <br /><span className="text-slate-600">{latest.provenance.status === "CONFIRMED" ? PROVENANCE.CONFIRMED.meaning : latest.provenance.note || PROVENANCE[latest.provenance.status]?.meaning}</span></dd>
+                        <br /><span className="text-slate-600">{latest.provenance.status === "CONFIRMED" ? SOURCE_MEANING[latest.provenance.source] ?? PROVENANCE.CONFIRMED.meaning : latest.provenance.note || PROVENANCE[latest.provenance.status]?.meaning}</span>
+                        {latest.provenance.archive?.sha256 && (
+                          <><br /><span className="break-all font-mono text-slate-600" data-testid="report-provenance-archive">archive SHA-256 {latest.provenance.archive.sha256}
+                            {latest.provenance.archive.event_id ? ` · event ${latest.provenance.archive.event_id}` : ""}
+                            {latest.provenance.archive.corroborated_by ? ` · corroborated by ${latest.provenance.archive.corroborated_by}` : ""}</span></>
+                        )}</dd>
                     </>
                   )}
                   <dt className="text-slate-500">Countersigned</dt>
