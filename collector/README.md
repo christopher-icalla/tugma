@@ -11,8 +11,13 @@ node bin/tugma-collect.js poll                        # the same, then keep goin
 node bin/tugma-collect.js status                      # what is stored, covered and missing
 node bin/tugma-collect.js export --out ./v1.0.0 --archive-version 1.0.0
 node bin/tugma-collect.js verify ./v1.0.0             # offline
+node bin/tugma-collect.js references --out ./refs/v1.0.0 --archive-version 1.0.0   # add each attestation's transaction
+node bin/tugma-collect.js verify-references ./refs/v1.0.0
+node bin/tugma-collect.js lookup --org … --package … --version 1 --hash … --ledger … --archive ./refs/v1.0.0
 pnpm test
 ```
+
+Recovering transaction references from archives once the RPC has dropped them, and what makes one trusted: [docs/archive-recovery.md](../docs/archive-recovery.md).
 
 How to run it, recover it and read its results: [docs/collect-events.md](../docs/collect-events.md). Published archives: [docs/events](../docs/events/README.md).
 
@@ -24,6 +29,10 @@ How to run it, recover it and read its results: [docs/collect-events.md](../docs
 | `src/event-id.js`, `src/coverage.js` | Event ids and cursors; ledger ranges and gaps |
 | `src/decode.js`, `src/record.js` | Event XDR to public fields, and the archive's lines |
 | `src/archive.js`, `src/verify-archive.js` | Publishing an archive and checking one |
-| `schema/` | JSON Schemas of an event line and the manifest |
+| `src/reference.js` | One transaction reference, checked offline: envelope hash, attest call, call result |
+| `src/transactions.js` | A transaction's envelope and result from the RPC, then Horizon |
+| `src/reference-archive.js` | Building, publishing, reading and checking reference archives |
+| `src/lookup.js` | Finding a version's reference: trusted captures, corroboration, conflicts |
+| `schema/` | JSON Schemas of an event line, a reference line and both manifests |
 | `capture/` | Makes synthetic Testnet events and compares archives with them. The only code that signs |
 | `test/` | Against a stand-in RPC over HTTP, including killing the process around a commit |

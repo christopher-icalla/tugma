@@ -99,3 +99,15 @@ Each event has its id, ledger, transaction, public topics and data, the original
 `verify` trusts nothing in the manifest. It rebuilds every event from its XDR and works out every total, hash and range again. That shows the archive is **whole and consistent**.
 
 It doesn't show that the events are Stellar's, as someone could write a consistent archive of events that never happened. For that, collect the same ledgers yourself and compare `content_sha256`, which leaves out who captured the events and when, so two honest collections of the same ledgers have the same one. Once the RPC has dropped them, look the transactions up in an explorer or on Horizon, or read the attestations from the contract.
+
+## Keeping transactions for recovery
+
+An exported event archive names each attestation's transaction but doesn't hold it. Within a week of collecting (while the RPC still serves the transactions, or later from Horizon), make a reference archive too, and pin its checksum where you import it:
+
+```bash
+node bin/tugma-collect.js references --out ../refs/v1.0.0 --archive-version 1.0.0
+#   SHA-256 f140…38cb (pin this to trust it)
+node bin/tugma-collect.js verify-references ../refs/v1.0.0
+```
+
+Set `STELLAR_TRUSTED_ARCHIVE_SHA256` on the API (or pass `--trust-sha256` to `lookup`) to that value. An archive someone else hands you needs no pin: its references are confirmed only once the RPC or Horizon returns the same transactions. See [archive-recovery.md](archive-recovery.md).

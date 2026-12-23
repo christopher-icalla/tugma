@@ -24,3 +24,17 @@ The events were made for this archive on December 16, 2026, on a separate deploy
 | `second-environment.json` | The same ledgers collected again on a clean machine ([run](https://github.com/christopher-icalla/tugma/actions/runs/49741609211)), with no variable but `PATH` set: the content SHA-256 is identical |
 
 The capture started 12,000 ledgers before the contract existed, so its first page was empty, and used 5 events per page.
+
+## Reference archives
+
+Event archives hold each Attested event's transaction hash, not the transaction. A reference archive adds the transaction's envelope and result, so a reference can be checked offline (see [archive-recovery.md](../archive-recovery.md)).
+
+| Archive | References | SHA-256 of `references.jsonl` | Made from |
+|---|---|---|---|
+| [references/v1.0.0](references/v1.0.0) | 7 (6 packages) | `f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb` | event archive v1.0.0; transactions from Horizon after RPC retention |
+
+```bash
+cd collector && node bin/tugma-collect.js verify-references ../docs/events/references/v1.0.0
+```
+
+[references/fixtures.json](references/fixtures.json) holds references from it changed in one way each, with the code every checker must refuse them with. The collector's and the API's tests both run it.
