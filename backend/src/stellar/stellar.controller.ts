@@ -5,6 +5,7 @@ import { parse } from '../common/util';
 import { PrismaService } from '../prisma.service';
 import { AttestationService } from './attestation.service';
 import { CosignService } from './cosign.service';
+import { ReferenceImportService } from './reference-import.service';
 import { PublicLookupRateLimit, StellarWriteRateLimit } from '../common/rate-limits';
 
 const ChallengeInput = z.object({ address: z.string().trim() });
@@ -12,6 +13,10 @@ const LinkInput = z.object({ challenge: z.string(), signature: z.string().min(1)
 const SubmitInput = z.object({ pending_id: z.string().uuid(), signed_xdr: z.string().min(1) });
 const CosignId = z.string().uuid();
 const CosignSubmitInput = z.object({ signed_xdr: z.string().min(1).max(20_000) });
+// The archive's manifest.json and its data file (references.jsonl or events.jsonl) as text,
+// so the checksum is taken over exactly the bytes the operator pinned.
+const ImportInput = z.object({ manifest: z.record(z.unknown()), data: z.string().min(1).max(4_000_000) });
+const Version = z.coerce.number().int().min(1);
 
 @Controller('api/stellar')
 export class StellarController {
@@ -19,6 +24,7 @@ export class StellarController {
     private readonly attestations: AttestationService,
     private readonly cosign: CosignService,
     private readonly prisma: PrismaService,
+    private readonly references: ReferenceImportService,
   ) {}
 
   @Public()
@@ -101,6 +107,28 @@ export class StellarController {
   @RequirePerm('package:attest')
   sync(@CurrentUser() user: PublicUser, @Param('id') id: string) {
     return this.attestations.sync(user, id);
+  }
+
+  // ------------------------------------------------- archive imports (D2)
+
+  @StellarWriteRateLimit()
+  @Post('reference-imports')
+  @HttpCode(200)
+  @RequirePerm('package:attest')
+  importReferences(@CurrentUser() user: PublicUser, @Body() body: unknown) {
+    const input = parse(ImportInput, body);
+    return this.references.importArchive(user, input.manifest, input.data);
+  }
+
+  @Get('reference-imports')
+  listImports(@CurrentUser() user: PublicUser) {
+    return this.references.list(user);
+  }
+
+  /** One attested version's reference, its source, and what each import said about it. */
+  @Get('packages/:id/references/:version')
+  lookupReference(@CurrentUser() user: PublicUser, @Param('id') id: string, @Param('version') version: string) {
+    return this.references.lookup(user, id, parse(Version, version));
   }
 
   // ---------------------------------------- two-party (multisig) attestation

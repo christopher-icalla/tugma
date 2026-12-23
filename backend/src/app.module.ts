@@ -19,6 +19,7 @@ import { PrismaService } from './prisma.service';
 import { SeedService } from './seed/seed.service';
 import { AttestationService } from './stellar/attestation.service';
 import { CosignService } from './stellar/cosign.service';
+import { ReferenceImportService } from './stellar/reference-import.service';
 import { SorobanService } from './stellar/soroban.service';
 import { StellarController } from './stellar/stellar.controller';
 import { TugmaSigner } from './stellar/tugma-signer';
@@ -54,6 +55,7 @@ import { TugmaSigner } from './stellar/tugma-signer';
     TugmaSigner,
     AttestationService,
     CosignService,
+    ReferenceImportService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: DetailExceptionFilter },

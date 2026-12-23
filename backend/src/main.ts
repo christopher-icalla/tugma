@@ -39,6 +39,8 @@ export function configureApp(app: NestExpressApplication) {
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'same-site' } }));
   app.use(requireAllowedOrigin(origins));
   // JSON only (no urlencoded/multipart), so HTML forms on other sites can't post to the API.
+  // Archive imports carry a whole reference archive; every other route keeps the small limit.
+  app.use('/api/stellar/reference-imports', json({ limit: '5mb' }));
   app.use(json({ limit: '100kb' }));
   // Body-parser errors (malformed JSON, too large) as { detail }, never an HTML stack trace.
   app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, next: NextFunction) => {
