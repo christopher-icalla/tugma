@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Account, BASE_FEE, Keypair, Transaction, TransactionBuilder, xdr, scValToNative } from '@stellar/stellar-sdk';
 import { createHash } from 'node:crypto';
-import { AccountSigners, CONTRACT_ERRORS, OnChainAttestation, SorobanService, StaleTransactionError, SubmitResult } from '../src/stellar/soroban.service';
+import { AccountSigners, CONTRACT_ERRORS, NetworkTransaction, OnChainAttestation, SorobanService, StaleTransactionError, SubmitResult, TransactionLookup } from '../src/stellar/soroban.service';
 
 /** A classic account with extra signers, as the ledger would enforce it. */
 type FakeAccount = { sequence: bigint; masterWeight: number; signers: Map<string, number>; thresholds: { low: number; med: number; high: number } };
@@ -24,6 +24,8 @@ export class FakeSoroban extends SorobanService {
   eventsExpired = false;
   /** Multisig accounts (the two-party attestation account). Transactions from them need signatures meeting their thresholds. */
   accounts = new Map<string, FakeAccount>();
+  /** Transactions the RPC or Horizon would return, by hash (for corroborating imports). Empty: nothing is held. */
+  networkTransactions = new Map<string, NetworkTransaction>();
   /** Overrides "now" for time-bound checks at submit. */
   now = () => Date.now();
 
@@ -55,6 +57,17 @@ export class FakeSoroban extends SorobanService {
     const rec = this.records.get(this.key(org, pkg, version));
     if (this.eventsExpired || !rec || rec.hash !== hash || rec.attested_ledger !== ledger) return null;
     return this.txHashes.get(this.key(org, pkg, version)) ?? null;
+  }
+
+  /** Puts an attestation on the stand-in chain as if made elsewhere (e.g. from a published archive). */
+  putOnChain(record: OnChainAttestation, txHash?: string) {
+    this.records.set(this.key(record.org, record.package_id, record.version), record);
+    if (txHash) this.txHashes.set(this.key(record.org, record.package_id, record.version), txHash);
+  }
+
+  async fetchTransaction(hash: string): Promise<TransactionLookup> {
+    const transaction = this.networkTransactions.get(hash) ?? null;
+    return { transaction, tried: [{ endpoint: 'https://horizon.fake', outcome: transaction ? 'found' : 'not held' }] };
   }
 
   async accountSequence(address: string) {
