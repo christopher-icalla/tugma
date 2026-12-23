@@ -11,6 +11,7 @@ import AttestationPanel from "@/components/app/AttestationPanel";
 import DownloadPackageButton from "@/components/app/DownloadPackageButton";
 import PackageQr from "@/components/app/PackageQr";
 import PackageTimeline from "@/components/app/PackageTimeline";
+import ReferenceImport from "@/components/app/ReferenceImport";
 
 export default function Reports() {
   const { user } = useAuth();
@@ -67,6 +68,8 @@ export default function Reports() {
           ) : <p className="font-mono text-[11px] text-amber-300/80">Your role cannot generate packages (COMPLIANCE / ADMIN only).</p>}
         </div>
       </Card>
+
+      {packages?.some((p) => p.attestations?.length) && <div className="mb-6"><ReferenceImport onImported={load} /></div>}
 
       {(!packages || packages.length === 0) ? (
         <EmptyState title="No packages generated" description="Generate an evidence package for a reporting period to produce a verifiable SHA-256 integrity proof." icon={FileBarChart} />
