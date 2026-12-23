@@ -22,8 +22,9 @@ export default function Reports() {
   const [stellarConfig, setStellarConfig] = React.useState(null);
   const canGenerate = can(user?.role, "package:generate");
 
-  const load = React.useCallback(async () => {
-    setState({ loading: true, error: false });
+  // quiet: refresh in place, without the loading screen (which would unmount open panels).
+  const load = React.useCallback(async ({ quiet = false } = {}) => {
+    if (!quiet) setState({ loading: true, error: false });
     try {
       const { data } = await api.get("/evidence-packages");
       setPackages(data.packages);
@@ -69,7 +70,7 @@ export default function Reports() {
         </div>
       </Card>
 
-      {packages?.some((p) => p.attestations?.length) && <div className="mb-6"><ReferenceImport onImported={load} /></div>}
+      {packages?.some((p) => p.attestations?.length) && <div className="mb-6"><ReferenceImport onImported={() => load({ quiet: true })} /></div>}
 
       {(!packages || packages.length === 0) ? (
         <EmptyState title="No packages generated" description="Generate an evidence package for a reporting period to produce a verifiable SHA-256 integrity proof." icon={FileBarChart} />
