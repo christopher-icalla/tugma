@@ -36,6 +36,23 @@ describe('config validation', () => {
   });
 });
 
+describe('archive import settings', () => {
+  it('defaults to Testnet Horizon and no pinned archives', () => {
+    expect(configSchema.parse(base)).toMatchObject({ STELLAR_HORIZON_URL: 'https://horizon-testnet.stellar.org', STELLAR_TRUSTED_ARCHIVE_SHA256: [] });
+  });
+
+  it('reads pinned checksums as a lower-case list and refuses anything else', () => {
+    const pins = configSchema.parse({ ...base, STELLAR_TRUSTED_ARCHIVE_SHA256: `${'A'.repeat(64)}, ${'b'.repeat(64)}` }).STELLAR_TRUSTED_ARCHIVE_SHA256;
+    expect(pins).toEqual(['a'.repeat(64), 'b'.repeat(64)]);
+    expect(configSchema.safeParse({ ...base, STELLAR_TRUSTED_ARCHIVE_SHA256: 'abc' }).success).toBe(false);
+  });
+
+  it('accepts "off" for Horizon but not a non-URL', () => {
+    expect(configSchema.parse({ ...base, STELLAR_HORIZON_URL: 'off' }).STELLAR_HORIZON_URL).toBe('off');
+    expect(configSchema.safeParse({ ...base, STELLAR_HORIZON_URL: 'horizon' }).success).toBe(false);
+  });
+});
+
 describe('two-party attestation settings', () => {
   const account = Keypair.random().publicKey();
   const reviewer = Keypair.random().publicKey();

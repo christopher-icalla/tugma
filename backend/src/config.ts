@@ -76,6 +76,20 @@ export const configSchema = z.object({
     .regex(/^C[A-Z2-7]{55}$/, 'STELLAR_CONTRACT_ID must be a Soroban contract id (C...)')
     .default('CC734HZAIWGKKFFD5CZNY73EC3YJJZYDK6IJQQLCZUOSD34U3SY33ZTH'),
   STELLAR_EXPLORER_URL: z.string().default('https://stellar.expert/explorer/testnet'),
+  // Corroborates imported transaction references once the RPC no longer holds
+  // them (about 7 days). "off" leaves corroboration to the RPC alone.
+  STELLAR_HORIZON_URL: z
+    .string()
+    .default('https://horizon-testnet.stellar.org')
+    .refine((v) => v === 'off' || /^https?:\/\/\S+$/.test(v), 'STELLAR_HORIZON_URL must be an http(s) URL or "off"'),
+  // SHA-256 checksums of reference or event archives the operator trusts as
+  // their own capture (comma-separated). An archive matching one is a trusted
+  // capture; any other archive needs corroboration before a reference is confirmed.
+  STELLAR_TRUSTED_ARCHIVE_SHA256: z
+    .string()
+    .default('')
+    .transform((v) => v.split(/[\s,]+/).filter(Boolean).map((s) => s.toLowerCase()))
+    .refine((list) => list.every((s) => /^[0-9a-f]{64}$/.test(s)), 'STELLAR_TRUSTED_ARCHIVE_SHA256 must be SHA-256 checksums (64 hex characters), comma-separated'),
   // Two-party (multisig) attestation, off unless all three are set. The
   // attestation account needs both TUGMA's key and the reviewer's key to sign
   // (scripts/create-attestation-account.js). The reviewer's secret key never
