@@ -8,3 +8,7 @@ export { contentHash, toRecord } from "./record.js";
 export { createSource } from "./rpc.js";
 export { openStore } from "./store.js";
 export { verifyArchive } from "./verify-archive.js";
+export { archiveOrigin, lookupReference, parsePins, SOURCE, storeOrigin } from "./lookup.js";
+export { buildReferences, exportReferences, readImport, REFERENCE_ARCHIVE_FORMAT, verifyReferenceArchive } from "./reference-archive.js";
+export { checkReference, contractCall, envelopeHash, expectedSuccessHash, REFERENCE_FORMAT, referenceFromEvent, REJECT, successHash } from "./reference.js";
+export { fetchTransaction, fromHorizon, fromRpc } from "./transactions.js";
