@@ -6,8 +6,8 @@ Every attested version carries one of three badges in **Reports** (the Stellar p
 
 | Badge | Meaning |
 |---|---|
-| **Confirmed** | The transaction hash was confirmed against the Stellar network. Its source is shown: *submitted through TUGMA* (the network accepted the exact envelope TUGMA prepared) or *matched to the Attested event* (the event at the ledger the contract stored names the same organization, package, version and canonical hash). |
-| **Unconfirmed candidate** | A hash is recorded, but nothing has confirmed it yet. Either it was recorded before provenance was tracked, or the network showed a different transaction (a conflict). The reason is shown with the badge. |
+| **Confirmed** | The transaction hash was confirmed. Its source is shown: *submitted through TUGMA* (the network accepted the exact envelope TUGMA prepared), *matched to the Attested event* (retained RPC events: the event at the ledger the contract stored names the same organization, package, version and canonical hash), *trusted local capture* or *corroborated import* (see [archive-based reference recovery](archive-recovery.md)). |
+| **Unconfirmed candidate** | A hash is recorded, but nothing has confirmed it yet. It was recorded before provenance was tracked, the network or an archive showed a different transaction (a conflict), or it is an imported candidate no endpoint has corroborated. The reason is shown with the badge. |
 | **Coverage gap** | The version is on-chain, but no transaction hash could be found because the RPC no longer holds events for that ledger (about 7 days on public Testnet RPCs). The ledger number still locates the version. |
 
 The badge is about the transaction reference only. The canonical hash, version and signers are always read from the contract, and a matching hash proves package integrity, not that the contents are true.
@@ -30,9 +30,9 @@ The migration `20261218090000_reference_provenance` adds `reference_source`, `re
 Each attestation in `GET /api/evidence-packages` (and in sync results) has a `provenance` object:
 
 ```json
-{ "status": "CONFIRMED", "source": "RPC_EVENT", "confirmed_at": "2026-12-18T02:00:00.000Z", "note": null }
+{ "status": "CONFIRMED", "source": "RPC_EVENT", "confirmed_at": "2026-12-18T02:00:00.000Z", "note": null, "archive": null }
 ```
 
-`status` is `CONFIRMED`, `UNCONFIRMED` or `GAP`. `source` is `SUBMISSION`, `RPC_EVENT` or `null`. `note` explains an unconfirmed reference or a gap. Each package also has `provenance_summary`, for example `{ "CONFIRMED": 2, "UNCONFIRMED": 0, "GAP": 1 }`, and the attested events in `GET /api/evidence-packages/:id/timeline` carry the same `provenance` object.
+`status` is `CONFIRMED`, `UNCONFIRMED` or `GAP`. `source` is `SUBMISSION`, `RPC_EVENT`, `TRUSTED_CAPTURE`, `CORROBORATED_IMPORT`, `IMPORT` (an unconfirmed candidate) or `null`. `archive` is `null` unless the reference came from an archive import. `note` explains an unconfirmed reference or a gap. Each package also has `provenance_summary`, for example `{ "CONFIRMED": 2, "UNCONFIRMED": 0, "GAP": 1 }`, and the attested events in `GET /api/evidence-packages/:id/timeline` carry the same `provenance` object.
 
-Archive imports (Sprint 2, Deliverable 2) will add further sources to this model.
+Archive imports (Sprint 2, Deliverable 2) add the trusted capture and corroborated import sources: see [archive-recovery.md](archive-recovery.md).
