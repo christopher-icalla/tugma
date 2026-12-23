@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/christopher-icalla/tugma/collector/schema/reference.v1.schema.json",
+  "title": "TUGMA transaction reference, format version 1",
+  "description": "One line of references.jsonl: the claim that one transaction attested one version of a package, with the Attested event and the transaction envelope and result needed to check it offline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "network_passphrase",
+    "contract_id",
+    "org",
+    "package_id",
+    "version",
+    "canonical_hash",
+    "ledger",
+    "transaction_hash",
+    "event_id",
+    "event",
+    "transaction",
+    "provenance"
+  ],
+  "properties": {
+    "format": {
+      "const": "tugma.reference"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "network_passphrase": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^C[A-Z2-7]{55}$"
+    },
+    "org": {
+      "type": "string",
+      "minLength": 1
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "canonical_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ledger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "transaction_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^\\d{19}-\\d{10}$"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topics_xdr",
+        "value_xdr"
+      ],
+      "properties": {
+        "topics_xdr": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string"
+          }
+        },
+        "value_xdr": {
+          "type": "string"
+        }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_xdr",
+        "result_xdr",
+        "successful",
+        "ledger"
+      ],
+      "properties": {
+        "envelope_xdr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result_xdr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "successful": {
+          "type": "boolean"
+        },
+        "ledger": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_endpoint",
+        "captured_at",
+        "transaction_endpoint",
+        "transaction_captured_at"
+      ],
+      "properties": {
+        "source_endpoint": {
+          "type": "string",
+          "description": "Where the Attested event was read"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transaction_endpoint": {
+          "type": "string",
+          "description": "Where the envelope and result were read"
+        },
+        "transaction_captured_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
