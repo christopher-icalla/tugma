@@ -1,0 +1,169 @@
+{
+  "recording": "app-recording.webm",
+  "recorded_at": "2026-12-23T12:12:17.942Z",
+  "recorder": "docs/validation/reference-recovery/record-app.mjs",
+  "source_commit": "12dc5fcc566219aeb3d4af5f9ac38ab0cf1e3fe4",
+  "source_tree_clean": true,
+  "setup": "Local API and web app; throwaway Postgres prepared with backend/scripts/reference-recovery-demo.js; synthetic data only.",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3",
+  "endpoints": {
+    "rpc": "https://soroban-testnet.stellar.org",
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "trusted_archive": {
+    "path": "docs/events/references/v1.0.0",
+    "sha256": "f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb"
+  },
+  "steps": [
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-01-2026-02-01",
+      "statuses": [
+        "GAP",
+        "GAP"
+      ],
+      "message": "Synced 2 on-chain version(s). The transaction hash of version(s) 1, 2 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-02-2026-02-02",
+      "statuses": [
+        "GAP"
+      ],
+      "message": "Synced 1 on-chain version(s). The transaction hash of version(s) 1 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-03-2026-02-03",
+      "statuses": [
+        "GAP"
+      ],
+      "message": "Synced 1 on-chain version(s). The transaction hash of version(s) 1 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-04-2026-02-04",
+      "statuses": [
+        "GAP"
+      ],
+      "message": "Synced 1 on-chain version(s). The transaction hash of version(s) 1 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-05-2026-02-05",
+      "statuses": [
+        "GAP"
+      ],
+      "message": "Synced 1 on-chain version(s). The transaction hash of version(s) 1 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "sync",
+      "package_id": "pkg-2026-02-06-2026-02-06",
+      "statuses": [
+        "GAP"
+      ],
+      "message": "Synced 1 on-chain version(s). The transaction hash of version(s) 1 could not be recovered: the Stellar RPC no longer holds events for that ledger. The ledger number still locates it."
+    },
+    {
+      "step": "import crafted archive",
+      "archive_sha256": "1e9adab38c6f33f76b82c13d18e3bc68fb13e8a9ea63b0ca28f6870e67ab5c26",
+      "trusted": false,
+      "outcomes": [
+        [
+          "REJECTED",
+          "WRONG_NETWORK"
+        ],
+        [
+          "REJECTED",
+          "WRONG_CONTRACT"
+        ],
+        [
+          "REJECTED",
+          "ENVELOPE_CHANGED"
+        ],
+        [
+          "REJECTED",
+          "HASH_MISMATCH"
+        ],
+        [
+          "REJECTED",
+          "CALL_METADATA_MISMATCH"
+        ]
+      ]
+    },
+    {
+      "step": "import pinned reference archive",
+      "archive_sha256": "f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb",
+      "trusted": true,
+      "summary": {
+        "RECOVERED": 7
+      },
+      "recovered": [
+        {
+          "package_id": "pkg-2026-02-01-2026-02-01",
+          "version": 1,
+          "transaction_hash": "88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-02-2026-02-02",
+          "version": 1,
+          "transaction_hash": "40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-03-2026-02-03",
+          "version": 1,
+          "transaction_hash": "295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-04-2026-02-04",
+          "version": 1,
+          "transaction_hash": "76e332f5ec66fabacc5339536d932445f65d31615da20600504de9d55fafb2c6",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-05-2026-02-05",
+          "version": 1,
+          "transaction_hash": "b9fc531461bfae94b83a6ffabbdd5757248c8e17eb26b51e874b5cbb5de0f838",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-06-2026-02-06",
+          "version": 1,
+          "transaction_hash": "466aa2dc59aa44600070577e59ff2abd1c4519782fb629db7b39e8f215af1256",
+          "source": "TRUSTED_CAPTURE"
+        },
+        {
+          "package_id": "pkg-2026-02-01-2026-02-01",
+          "version": 2,
+          "transaction_hash": "8250fe488425215fd567ec612fdec295eb5c87cde670c9949b05b814839d22d9",
+          "source": "TRUSTED_CAPTURE"
+        }
+      ]
+    },
+    {
+      "step": "inspect reference",
+      "package_id": "pkg-2026-02-02-2026-02-02",
+      "shows_transaction": true,
+      "shows_source": true,
+      "shows_archive": true
+    }
+  ],
+  "checks": {
+    "gaps_after_sync": true,
+    "crafted_all_rejected": true,
+    "expected_recovered": true,
+    "inspector_shows_source": true
+  },
+  "all_as_expected": true,
+  "sha256": {
+    "app-recording.webm": "112308df9d63d769e8e1445e7be239b74e24a379f6779b3df390ce04aa91a968",
+    "app-1-gaps.png": "b86822dec2452505b06bd0d25ab4240aa5f77b4addf7e44cc0989e525e3ccf74",
+    "app-2-rejected.png": "f0808bd5bdc5f520d4c9939c40bef39c59fe6900d05c0b97d7bfeb37f292b495",
+    "app-3-recovered.png": "b8cbecf7fb60a1d61f0a21ee59108872c5070a720bb550ed0a9818d6d5269afc",
+    "app-4-inspect.png": "3330a36e8c92d1638d767e481d7f66081d24d0c03be410877efe329f10a9a6a1"
+  }
+}
