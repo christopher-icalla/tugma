@@ -37,6 +37,10 @@ export type OnChainAttestation = {
 
 export type SubmitResult = { hash: string; ledger: number; returnValue: unknown };
 
+/** A transaction as the network returns it, for corroborating an imported reference. */
+export type NetworkTransaction = { envelope_xdr: string; result_xdr: string; successful: boolean; ledger: number; endpoint: string };
+export type TransactionLookup = { transaction: NetworkTransaction | null; tried: { endpoint: string; outcome: string }[] };
+
 /** A Stellar account's signers and thresholds, as the ledger holds them. */
 export type AccountSigners = {
   account_id: string;
@@ -147,6 +151,51 @@ export class SorobanService {
       return null;
     }
     return attestTxHashFromEvents(events.events, version, hashHex);
+  }
+
+  /**
+   * A transaction's envelope and result from the configured RPC (getTransaction),
+   * then from Horizon, which keeps transactions after the RPC's ~7-day window.
+   * Each endpoint that fails or doesn't hold it is listed in `tried`.
+   */
+  async fetchTransaction(hash: string): Promise<TransactionLookup> {
+    const cfg = config();
+    const tried: TransactionLookup['tried'] = [];
+    const origin = (url: string) => new URL(url).origin;
+    const lookups: [string, () => Promise<NetworkTransaction | null>][] = [
+      [origin(cfg.STELLAR_RPC_URL), async () => {
+        const res = await fetch(cfg.STELLAR_RPC_URL, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: { hash } }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        const t = ((await res.json()) as { result?: Record<string, unknown> }).result;
+        if (!t) throw new Error(`HTTP ${res.status}`);
+        if (t.status === 'NOT_FOUND') return null;
+        return { envelope_xdr: String(t.envelopeXdr), result_xdr: String(t.resultXdr), successful: t.status === 'SUCCESS', ledger: Number(t.ledger), endpoint: origin(cfg.STELLAR_RPC_URL) };
+      }],
+    ];
+    if (cfg.STELLAR_HORIZON_URL !== 'off') {
+      const base = cfg.STELLAR_HORIZON_URL.endsWith('/') ? cfg.STELLAR_HORIZON_URL : `${cfg.STELLAR_HORIZON_URL}/`;
+      lookups.push([origin(base), async () => {
+        const res = await fetch(new URL(`transactions/${hash}`, base), { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const t = (await res.json()) as Record<string, unknown>;
+        return { envelope_xdr: String(t.envelope_xdr), result_xdr: String(t.result_xdr), successful: t.successful === true, ledger: Number(t.ledger), endpoint: origin(base) };
+      }]);
+    }
+    for (const [endpoint, look] of lookups) {
+      try {
+        const transaction = await look();
+        tried.push({ endpoint, outcome: transaction ? 'found' : 'not held' });
+        if (transaction) return { transaction, tried };
+      } catch (e) {
+        this.logger.warn(`Looking up transaction ${hash} at ${endpoint} failed: ${(e as Error).message}`);
+        tried.push({ endpoint, outcome: `failed: ${(e as Error).message}` });
+      }
+    }
+    return { transaction: null, tried };
   }
 
   // --------------------------------------------------------------- writes
