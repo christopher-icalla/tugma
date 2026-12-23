@@ -1,0 +1,61 @@
+{
+  "description": "The 5 references the recovery run must get back from the trusted capture (reference archive v1.0.0, pinned by its SHA-256) while the RPC holds neither the events nor the transactions. Values are from the separate Testnet contract's synthetic packages.",
+  "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "trusted_archive": {
+    "path": "docs/events/references/v1.0.0",
+    "sha256": "f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb"
+  },
+  "references": [
+    {
+      "expected": {
+        "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+        "package_id": "pkg-2026-02-02-2026-02-02",
+        "version": 1,
+        "canonical_hash": "a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4",
+        "ledger": 6276252
+      },
+      "transaction_hash": "40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da"
+    },
+    {
+      "expected": {
+        "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+        "package_id": "pkg-2026-02-03-2026-02-03",
+        "version": 1,
+        "canonical_hash": "47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f",
+        "ledger": 6276254
+      },
+      "transaction_hash": "295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89"
+    },
+    {
+      "expected": {
+        "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+        "package_id": "pkg-2026-02-04-2026-02-04",
+        "version": 1,
+        "canonical_hash": "ac3533b0a1d80cf252e954f235cce303dc5b3d92b761d6a035c4af53f80634fb",
+        "ledger": 6276256
+      },
+      "transaction_hash": "76e332f5ec66fabacc5339536d932445f65d31615da20600504de9d55fafb2c6"
+    },
+    {
+      "expected": {
+        "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+        "package_id": "pkg-2026-02-05-2026-02-05",
+        "version": 1,
+        "canonical_hash": "90274fcd4412cc9888f9f54f40e2e84b64ccf13e593018c642395914ca47e360",
+        "ledger": 6276258
+      },
+      "transaction_hash": "b9fc531461bfae94b83a6ffabbdd5757248c8e17eb26b51e874b5cbb5de0f838"
+    },
+    {
+      "expected": {
+        "org": "org_87f4eb8c76eeecf2fd281cdecb7845d7",
+        "package_id": "pkg-2026-02-06-2026-02-06",
+        "version": 1,
+        "canonical_hash": "8c52e807396b344813360bbb137d1136f0568dccbf368dde31a71e52953dfba2",
+        "ledger": 6276260
+      },
+      "transaction_hash": "466aa2dc59aa44600070577e59ff2abd1c4519782fb629db7b39e8f215af1256"
+    }
+  ]
+}
