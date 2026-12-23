@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { shortDate } from "@/components/app/shared";
 import { explorerContract, explorerTx, shortKey, signAndSubmit } from "@/lib/stellar";
 import ProvenanceBadge, { ProvenanceLegend, ProvenanceNote } from "@/components/app/ProvenanceBadge";
+import ReferenceInspector from "@/components/app/ReferenceInspector";
 
 const errorText = (e) => formatApiErrorDetail(e.response?.data?.detail ?? e.message);
 
@@ -110,6 +111,7 @@ export default function AttestationPanel({ pkg, stellarConfig, onChange }) {
                 <dd><ProvenanceBadge provenance={st.provenance} testid={`provenance-${pkg.id}`} /></dd>
               </div>
               <ProvenanceNote provenance={st.provenance} />
+              <ReferenceInspector packageId={pkg.id} version={st.version} explorerTx={(h) => explorerTx(explorer, h)} />
             </div>
           )}
           <Item k="Countersigned by" v={st.verifier_address ? `${st.verifier_name} · ${shortKey(st.verifier_address)}` : coSigned ? "Not needed: both keys were required (2-of-2)" : "Awaiting independent signer"} />
@@ -210,6 +212,7 @@ export default function AttestationPanel({ pkg, stellarConfig, onChange }) {
                 <span>v{a.version} · {a.verification_status} · {a.attestation_hash.slice(0, 16)}… ·</span>
                 <TxLink explorer={explorer} hash={a.transaction_hash} />
                 <ProvenanceBadge provenance={a.provenance} testid={`provenance-${pkg.id}-v${a.version}`} />
+                <div className="basis-full"><ReferenceInspector packageId={pkg.id} version={a.version} explorerTx={(h) => explorerTx(explorer, h)} /></div>
               </li>
             ))}
           </ul>
