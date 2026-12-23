@@ -236,14 +236,14 @@ export class ReferenceImportService {
   private message(trusted: boolean, summary: Record<string, number>) {
     const n = (k: string) => summary[k] ?? 0;
     const parts = [
-      `${trusted ? 'Trusted capture' : 'Untrusted archive'}:`,
-      `${n('RECOVERED')} recovered, ${n('CONFIRMED_EXISTING')} confirmed, ${n('ALREADY_CONFIRMED')} already confirmed`,
-      n('CANDIDATE') ? `, ${n('CANDIDATE')} left unconfirmed (not corroborated)` : '',
-      n('CONFLICT') ? `, ${n('CONFLICT')} conflict(s)` : '',
-      n('REJECTED') ? `, ${n('REJECTED')} rejected` : '',
-      n('NO_LOCAL_VERSION') ? `, ${n('NO_LOCAL_VERSION')} for versions not synced here` : '',
-      '.',
-    ];
-    return parts.join(' ').replace(/ ,/g, ',').replace(/ \./, '.');
+      `${n('RECOVERED')} recovered`,
+      `${n('CONFIRMED_EXISTING')} confirmed`,
+      `${n('ALREADY_CONFIRMED')} already confirmed`,
+      n('CANDIDATE') ? `${n('CANDIDATE')} left unconfirmed (not corroborated)` : null,
+      n('CONFLICT') ? `${n('CONFLICT')} conflict(s)` : null,
+      n('REJECTED') ? `${n('REJECTED')} rejected` : null,
+      n('NO_LOCAL_VERSION') ? `${n('NO_LOCAL_VERSION')} for versions not synced here` : null,
+    ].filter(Boolean);
+    return `${trusted ? 'Trusted capture' : 'Untrusted archive'}: ${parts.join(', ')}.`;
   }
 }
