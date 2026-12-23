@@ -1,0 +1,143 @@
+# 0. What the Testnet RPC still holds
+RPC https://soroban-testnet.stellar.org: ledgers 6279794 to 6400753
+The 7 attestations are in ledgers 6276250 to 6276262: older than anything the RPC holds.
+getTransaction says NOT_FOUND for 5 of the 5 expected references.
+
+# 1. Check the reference archive offline
+$ tugma-collect verify-references ../docs/events/references/v1.0.0
+VALID: reference archive 1.0.0 is whole and consistent.
+  [ok] References: 7 references, each matching its envelope and call result
+  [ok] Order: in event order, none twice
+  [ok] Manifest totals: SHA-256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb
+[exit 0]
+
+# 2.1 Recover expected reference 1 of 5 from the pinned capture (Horizon off, RPC has nothing)
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a99… --ledger 6276252 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --horizon off
+CONFIRMED: trusted local capture
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-02-2026-02-02 v1, ledger 6276252
+  reference 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da from ../docs/events/references/v1.0.0: CONFIRMED. transaction 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da attested pkg-2026-02-02-2026-02-02 v1 in ledger 6276252
+[exit 0]
+
+# 2.2 Recover expected reference 2 of 5 from the pinned capture (Horizon off, RPC has nothing)
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-03-2026-02-03 --version 1 --hash 47d0fc74543b… --ledger 6276254 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --horizon off
+CONFIRMED: trusted local capture
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-03-2026-02-03 v1, ledger 6276254
+  reference 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89 from ../docs/events/references/v1.0.0: CONFIRMED. transaction 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89 attested pkg-2026-02-03-2026-02-03 v1 in ledger 6276254
+[exit 0]
+
+# 2.3 Recover expected reference 3 of 5 from the pinned capture (Horizon off, RPC has nothing)
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-04-2026-02-04 --version 1 --hash ac3533b0a1d8… --ledger 6276256 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --horizon off
+CONFIRMED: trusted local capture
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-04-2026-02-04 v1, ledger 6276256
+  reference 76e332f5ec66fabacc5339536d932445f65d31615da20600504de9d55fafb2c6
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate 76e332f5ec66fabacc5339536d932445f65d31615da20600504de9d55fafb2c6 from ../docs/events/references/v1.0.0: CONFIRMED. transaction 76e332f5ec66fabacc5339536d932445f65d31615da20600504de9d55fafb2c6 attested pkg-2026-02-04-2026-02-04 v1 in ledger 6276256
+[exit 0]
+
+# 2.4 Recover expected reference 4 of 5 from the pinned capture (Horizon off, RPC has nothing)
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-05-2026-02-05 --version 1 --hash 90274fcd4412… --ledger 6276258 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --horizon off
+CONFIRMED: trusted local capture
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-05-2026-02-05 v1, ledger 6276258
+  reference b9fc531461bfae94b83a6ffabbdd5757248c8e17eb26b51e874b5cbb5de0f838
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate b9fc531461bfae94b83a6ffabbdd5757248c8e17eb26b51e874b5cbb5de0f838 from ../docs/events/references/v1.0.0: CONFIRMED. transaction b9fc531461bfae94b83a6ffabbdd5757248c8e17eb26b51e874b5cbb5de0f838 attested pkg-2026-02-05-2026-02-05 v1 in ledger 6276258
+[exit 0]
+
+# 2.5 Recover expected reference 5 of 5 from the pinned capture (Horizon off, RPC has nothing)
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-06-2026-02-06 --version 1 --hash 8c52e807396b… --ledger 6276260 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --horizon off
+CONFIRMED: trusted local capture
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-06-2026-02-06 v1, ledger 6276260
+  reference 466aa2dc59aa44600070577e59ff2abd1c4519782fb629db7b39e8f215af1256
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate 466aa2dc59aa44600070577e59ff2abd1c4519782fb629db7b39e8f215af1256 from ../docs/events/references/v1.0.0: CONFIRMED. transaction 466aa2dc59aa44600070577e59ff2abd1c4519782fb629db7b39e8f215af1256 attested pkg-2026-02-06-2026-02-06 v1 in ledger 6276260
+[exit 0]
+
+# 3. The same archive unpinned: corroborated live through Horizon
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a99… --ledger 6276252 --archive ../docs/events/references/v1.0.0 --rpc https://soroban-testnet.stellar.org --horizon https://horizon-testnet.stellar.org
+CONFIRMED: corroborated import
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-02-2026-02-02 v1, ledger 6276252
+  reference 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da
+  origin    ../docs/events/references/v1.0.0, corroborated by https://horizon-testnet.stellar.org
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (untrusted)
+  candidate 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da from ../docs/events/references/v1.0.0: CONFIRMED. transaction 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da attested pkg-2026-02-02-2026-02-02 v1 in ledger 6276252
+[exit 0]
+
+# 4. Unpinned, with no endpoint able to corroborate: stays a candidate
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a99… --ledger 6276252 --archive ../docs/events/references/v1.0.0 --horizon off
+UNCONFIRMED: imported candidate
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-02-2026-02-02 v1, ledger 6276252
+  reference 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da
+  origin    ../docs/events/references/v1.0.0
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (untrusted)
+  candidate 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da from ../docs/events/references/v1.0.0: UNCONFIRMED. not corroborated: no configured endpoint returned transaction 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da (https://soroban-testnet.stellar.org: not held)
+[exit 2]
+
+# 5. A published event archive, unpinned: each transaction fetched and checked
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-03-2026-02-03 --version 1 --hash 47d0fc74543b… --ledger 6276254 --archive ../docs/events/v1.0.0 --rpc https://soroban-testnet.stellar.org --horizon https://horizon-testnet.stellar.org
+CONFIRMED: corroborated import
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-03-2026-02-03 v1, ledger 6276254
+  reference 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89
+  origin    ../docs/events/v1.0.0, corroborated by https://horizon-testnet.stellar.org
+  archive   ../docs/events/v1.0.0: events sha256 daaf8c7969dab1091e4521229c62183abb76a0d7948aaf6fd6eec046c21d6e63 (untrusted)
+  candidate 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89 from ../docs/events/v1.0.0: CONFIRMED. transaction 295e8a9c4df4f86dcc98a2c777f9e0fa76b6d9977e152be03c39aee688709d89 attested pkg-2026-02-03-2026-02-03 v1 in ledger 6276254
+[exit 0]
+
+# 6. Reject: wrong-network (made for the public network) -> WRONG_NETWORK
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f8… --ledger 6276250 --archive .recording-rejects/wrong-network --horizon off
+NOT_FOUND
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-01-2026-02-01 v1, ledger 6276250
+  archive   .recording-rejects/wrong-network: references sha256 d0e4189b7c13aea6b7602ef9078f4f8bd417ce81b6cf56721caa1f2cdbe1d01e (untrusted)
+  candidate 88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd from .recording-rejects/wrong-network: REJECTED WRONG_NETWORK. made on "Public Global Stellar Network ; September 2015", not "Test SDF Network ; September 2015"
+[exit 2]
+
+# 6. Reject: wrong-contract (names TUGMA's main contract instead) -> WRONG_CONTRACT
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f8… --ledger 6276250 --archive .recording-rejects/wrong-contract --horizon off
+NOT_FOUND
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-01-2026-02-01 v1, ledger 6276250
+  archive   .recording-rejects/wrong-contract: references sha256 b2217b7ea62111042585e44cc1715fa2c532992f7351230442705e0e9ff462dc (untrusted)
+  candidate 88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd from .recording-rejects/wrong-contract: REJECTED WRONG_CONTRACT. names contract CC734HZAIWGKKFFD5CZNY73EC3YJJZYDK6IJQQLCZUOSD34U3SY33ZTH, not CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3
+[exit 2]
+
+# 6. Reject: changed-envelope (one byte of the envelope changed) -> ENVELOPE_CHANGED
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f8… --ledger 6276250 --archive .recording-rejects/changed-envelope --horizon off
+NOT_FOUND
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-01-2026-02-01 v1, ledger 6276250
+  archive   .recording-rejects/changed-envelope: references sha256 e9e2f14bdc54c0ac1ee0e4fe302025b8eb080adc31570591f7abd563c82fa022 (untrusted)
+  candidate 88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd from .recording-rejects/changed-envelope: REJECTED ENVELOPE_CHANGED. the envelope hashes to 8afea9e36d1f868e1bb6c69fbeb2311f6def20ff7b36e1d78b880df830c0d347, not 88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd
+[exit 2]
+
+# 6. Reject: relabelled-package (claims pkg 1, but its event and envelope are pkg 2's) -> EVENT_MISMATCH
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash a5c184c20a99… --ledger 6276252 --archive .recording-rejects/relabelled-package --horizon off
+NOT_FOUND
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-01-2026-02-01 v1, ledger 6276252
+  archive   .recording-rejects/relabelled-package: references sha256 007078d7747df39c77c0e70fffe69bf43f6647c84e8ef14606c1126d67b16a84 (untrusted)
+  candidate 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da from .recording-rejects/relabelled-package: REJECTED EVENT_MISMATCH. the event's organization, package, version or hash differs from the reference's
+[exit 2]
+
+# 6. Reject: hash-mismatch (the contract holds another canonical hash for this version) -> HASH_MISMATCH
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 47d0fc74543b… --ledger 6276250 --archive .recording-rejects/hash-mismatch --horizon off
+NOT_FOUND
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-01-2026-02-01 v1, ledger 6276250
+  archive   .recording-rejects/hash-mismatch: references sha256 2868ed86e1a12606cae7bf6109300c90ec297ff5ac3984a9a9c1dd2b9983461e (untrusted)
+  candidate 88f7b79de91b7f4c552f72fa14543043a5804dddef781545bd981d610021b0dd from .recording-rejects/hash-mismatch: REJECTED HASH_MISMATCH. names canonical hash 472a3c62b4f818f46e0a4351cf1c2955a37bc0ddf63d5a9ad6e61eb77e70a123; the contract holds 47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f
+[exit 2]
+
+# 7. A confirmed reference disagreeing with the recorded one is a conflict
+$ tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a99… --ledger 6276252 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046… --recorded eeeeeeeeeeee… --horizon off
+CONFLICT
+  version   org_87f4eb8c76eeecf2fd281cdecb7845d7/pkg-2026-02-02-2026-02-02 v1, ledger 6276252
+  archive   ../docs/events/references/v1.0.0: references sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb (trusted)
+  candidate 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da from ../docs/events/references/v1.0.0: CONFIRMED. transaction 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da attested pkg-2026-02-02-2026-02-02 v1 in ledger 6276252
+  CONFLICT  the recorded transaction eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee differs from the confirmed 40425832cbc9c7fa4450b453478cc4d6c998380377174567bb68fc53e99569da
+[exit 4]
+
+16 of 16 steps as expected.

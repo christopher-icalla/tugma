@@ -1,0 +1,155 @@
+{
+  "recording": "cli-recording.cast",
+  "transcript": "cli-transcript.txt",
+  "recorded_at": "2026-12-23T12:03:41.874Z",
+  "duration_s": 60,
+  "recorder": "collector/capture/record-recovery.js",
+  "source_commit": "b8ac4df4e14de4315703f56ef1a6800786489de8",
+  "source_tree_clean": true,
+  "node": "24.11.0",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3",
+  "endpoints": {
+    "rpc": "https://soroban-testnet.stellar.org",
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "trusted_archive": {
+    "path": "docs/events/references/v1.0.0",
+    "sha256": "f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb"
+  },
+  "steps": [
+    {
+      "title": "RPC retention check",
+      "command": "getHealth + getTransaction (recorder)",
+      "rpc_oldest_ledger": 6279794,
+      "rpc_latest_ledger": 6400753,
+      "expected_not_held": 5,
+      "ok": true
+    },
+    {
+      "title": "1. Check the reference archive offline",
+      "command": "tugma-collect verify-references ../docs/events/references/v1.0.0",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "33a5de8bf3eff1ea7436ba63b4ae6f40d7eaf743ab69ebcf54fff4393f77e570"
+    },
+    {
+      "title": "2.1 Recover expected reference 1 of 5 from the pinned capture (Horizon off, RPC has nothing)",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4 --ledger 6276252 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --horizon off",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "5130eb96a62e30c6fcae5f6a5a3e50f944a68f6966059c39519cec349e335627"
+    },
+    {
+      "title": "2.2 Recover expected reference 2 of 5 from the pinned capture (Horizon off, RPC has nothing)",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-03-2026-02-03 --version 1 --hash 47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f --ledger 6276254 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --horizon off",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "9de8c00f7ada16771cc317a6301707fb12b2b36ecd1f75e03030fa294d429ec1"
+    },
+    {
+      "title": "2.3 Recover expected reference 3 of 5 from the pinned capture (Horizon off, RPC has nothing)",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-04-2026-02-04 --version 1 --hash ac3533b0a1d80cf252e954f235cce303dc5b3d92b761d6a035c4af53f80634fb --ledger 6276256 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --horizon off",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "994ae33e1c54d45dd2d1ffd7aecc479a3af02c4defe14c91c6c0d579158cb5cc"
+    },
+    {
+      "title": "2.4 Recover expected reference 4 of 5 from the pinned capture (Horizon off, RPC has nothing)",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-05-2026-02-05 --version 1 --hash 90274fcd4412cc9888f9f54f40e2e84b64ccf13e593018c642395914ca47e360 --ledger 6276258 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --horizon off",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "a3aaf29c327c2c76dbaaa900d62fca1431113cec7e8493545cf4d56cb9ab35a9"
+    },
+    {
+      "title": "2.5 Recover expected reference 5 of 5 from the pinned capture (Horizon off, RPC has nothing)",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-06-2026-02-06 --version 1 --hash 8c52e807396b344813360bbb137d1136f0568dccbf368dde31a71e52953dfba2 --ledger 6276260 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --horizon off",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "6a085da9d91941ae6ee420291e0db62eb2cf8f656a51695f141b39fd4803f703"
+    },
+    {
+      "title": "3. The same archive unpinned: corroborated live through Horizon",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4 --ledger 6276252 --archive ../docs/events/references/v1.0.0 --rpc https://soroban-testnet.stellar.org --horizon https://horizon-testnet.stellar.org",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "9ea8259761675c6705b40b9798e29e0fc519938e577c4e3f41dd6fa8b6bf86ce"
+    },
+    {
+      "title": "4. Unpinned, with no endpoint able to corroborate: stays a candidate",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4 --ledger 6276252 --archive ../docs/events/references/v1.0.0 --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "5090d46baa4d5cf0c198667486f98be7c992fd566853cfdc5772f9aabbc1bd90"
+    },
+    {
+      "title": "5. A published event archive, unpinned: each transaction fetched and checked",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-03-2026-02-03 --version 1 --hash 47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f --ledger 6276254 --archive ../docs/events/v1.0.0 --rpc https://soroban-testnet.stellar.org --horizon https://horizon-testnet.stellar.org",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "ok": true,
+      "output_sha256": "0e56990787383569a2d35f0871fccfef5963f0b532347d25fa1d4fe15fa48c0f"
+    },
+    {
+      "title": "6. Reject: wrong-network (made for the public network) -> WRONG_NETWORK",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f818f46e0a4351cf1c2955a37bc0ddf63d5a9ad6e61eb77e70a123 --ledger 6276250 --archive .recording-rejects/wrong-network --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "5f8d4e37bb5acfd88ad1240471ac8ff5488ab60da19e6564879444bb92a7beec"
+    },
+    {
+      "title": "6. Reject: wrong-contract (names TUGMA's main contract instead) -> WRONG_CONTRACT",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f818f46e0a4351cf1c2955a37bc0ddf63d5a9ad6e61eb77e70a123 --ledger 6276250 --archive .recording-rejects/wrong-contract --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "24a7e4822202e046fa87bcce862fb4a137406418c2bdba4281038e0ab5e93bac"
+    },
+    {
+      "title": "6. Reject: changed-envelope (one byte of the envelope changed) -> ENVELOPE_CHANGED",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 472a3c62b4f818f46e0a4351cf1c2955a37bc0ddf63d5a9ad6e61eb77e70a123 --ledger 6276250 --archive .recording-rejects/changed-envelope --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "55211fd9f36fb331df179726a8ace4ca879fc44f7c9a3ab3ac480be37a20914d"
+    },
+    {
+      "title": "6. Reject: relabelled-package (claims pkg 1, but its event and envelope are pkg 2's) -> EVENT_MISMATCH",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4 --ledger 6276252 --archive .recording-rejects/relabelled-package --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "2f3b4f07bd175d79dfa0640e2871786aa2e632707c0f9fc9bdd3efe4dc41780b"
+    },
+    {
+      "title": "6. Reject: hash-mismatch (the contract holds another canonical hash for this version) -> HASH_MISMATCH",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-01-2026-02-01 --version 1 --hash 47d0fc74543bd7267dfbb222f783eca0effd0e5350044acc1a70b3ddd04b347f --ledger 6276250 --archive .recording-rejects/hash-mismatch --horizon off",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "output_sha256": "88ef5869bfeb511c418b7de197481d6a6f612647feb5a259a0d45f7e69592a8a"
+    },
+    {
+      "title": "7. A confirmed reference disagreeing with the recorded one is a conflict",
+      "command": "tugma-collect lookup --contract CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3 --org org_87f4eb8c76eeecf2fd281cdecb7845d7 --package pkg-2026-02-02-2026-02-02 --version 1 --hash a5c184c20a990fe14fdbc8bc4449681a87c9a67f73abfc815116ff75c82f9be4 --ledger 6276252 --archive ../docs/events/references/v1.0.0 --trust-sha256 f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb --recorded eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee --horizon off",
+      "exit_code": 4,
+      "expected_exit": 4,
+      "ok": true,
+      "output_sha256": "99fa1807f8cc6931dbe333b51b7a9d94f8c408019964d0ed483c2bfc57cf4bfd"
+    }
+  ],
+  "all_as_expected": true,
+  "sha256": {
+    "cli-recording.cast": "5a282a6412735f3226234dc41a8feffef1963a0ab196a80545fcca6587959ecf",
+    "cli-transcript.txt": "13b7883dfe86e853bf64a6993ffa5a444287eb487675d9bb11fa8431f39ef12c"
+  }
+}
