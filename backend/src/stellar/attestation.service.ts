@@ -10,7 +10,7 @@ import { config } from '../config';
 import { PrismaService } from '../prisma.service';
 import { addr, bytes32, isAccountId, OnChainAttestation, SorobanService, str, u32 } from './soroban.service';
 import { TugmaSigner } from './tugma-signer';
-import { provenanceSummary, referenceProvenance } from './reference-provenance';
+import { CONFIRMING_SOURCES, provenanceSummary, ReferenceSource, referenceProvenance } from './reference-provenance';
 
 /** An attestation row with its reference provenance (see reference-provenance.ts). */
 const withProvenance = <T extends StellarAttestation>(row: T) => ({ ...row, provenance: referenceProvenance(row) });
@@ -383,7 +383,7 @@ export class AttestationService {
    *   without one the version is a coverage gap.
    */
   private async corroborate(existing: StellarAttestation | null, chain: OnChainAttestation) {
-    if (existing?.transaction_hash && existing.reference_source && existing.reference_confirmed_at) {
+    if (existing?.transaction_hash && CONFIRMING_SOURCES.includes(existing.reference_source as ReferenceSource) && existing.reference_confirmed_at) {
       return {
         transaction_hash: existing.transaction_hash, reference_source: existing.reference_source,
         reference_confirmed_at: existing.reference_confirmed_at, reference_note: null,
