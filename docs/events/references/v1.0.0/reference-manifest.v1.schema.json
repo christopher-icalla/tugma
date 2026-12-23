@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/christopher-icalla/tugma/collector/schema/reference-manifest.v1.schema.json",
+  "title": "TUGMA reference archive manifest, format version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "archive_version",
+    "created_at",
+    "notes",
+    "network_passphrase",
+    "contract_id",
+    "references",
+    "provenance",
+    "schemas"
+  ],
+  "properties": {
+    "format": {
+      "const": "tugma.reference-archive"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "archive_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "network_passphrase": {
+      "type": "string"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^C[A-Z2-7]{55}$"
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "format",
+        "format_version",
+        "count",
+        "packages",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "const": "references.jsonl"
+        },
+        "format": {
+          "const": "tugma.reference"
+        },
+        "format_version": {
+          "const": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of references.jsonl. The value an operator pins to trust this archive."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collector",
+        "events_from",
+        "transaction_endpoints"
+      ],
+      "properties": {
+        "collector": {
+          "type": "object"
+        },
+        "events_from": {
+          "type": "object",
+          "description": "The store or event archive the Attested events were read from"
+        },
+        "transaction_endpoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "schemas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "manifest"
+      ],
+      "properties": {
+        "reference": {
+          "const": "reference.v1.schema.json"
+        },
+        "manifest": {
+          "const": "reference-manifest.v1.schema.json"
+        }
+      }
+    }
+  }
+}

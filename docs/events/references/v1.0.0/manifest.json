@@ -1,0 +1,38 @@
+{
+  "format": "tugma.reference-archive",
+  "format_version": 1,
+  "archive_version": "1.0.0",
+  "created_at": "2026-12-23T11:40:53.909Z",
+  "notes": "References for the seven attestations in event archive v1.0.0 (separate Testnet contract, synthetic packages). The Attested events come from that archive; each transaction envelope and result was read from Horizon after the RPC's retention window had passed.",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_id": "CDAAGUZXRMOUR5DUQ7OIZRPTIQIGXEMYE7IIX6NUSO4SWIYAWJWML6I3",
+  "references": {
+    "file": "references.jsonl",
+    "format": "tugma.reference",
+    "format_version": 1,
+    "count": 7,
+    "packages": 6,
+    "bytes": 22113,
+    "sha256": "f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb"
+  },
+  "provenance": {
+    "collector": {
+      "name": "@tugma/collector",
+      "version": "1.0.0",
+      "node": "24.11.0"
+    },
+    "events_from": {
+      "kind": "event-archive",
+      "archive_version": "1.0.0",
+      "sha256": "daaf8c7969dab1091e4521229c62183abb76a0d7948aaf6fd6eec046c21d6e63",
+      "content_sha256": "e5b0ab2b83e7a2fe997e31d56d00d9f293a2de146cb7f8a08bed30d087294bb0"
+    },
+    "transaction_endpoints": [
+      "https://horizon-testnet.stellar.org"
+    ]
+  },
+  "schemas": {
+    "reference": "reference.v1.schema.json",
+    "manifest": "reference-manifest.v1.schema.json"
+  }
+}
