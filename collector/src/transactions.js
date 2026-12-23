@@ -1,9 +1,6 @@
 import { redactEndpoint } from "./config.js";
 import { ProviderError } from "./errors.js";
 
-/** Public Horizon for Testnet. Unlike RPC, it keeps transactions past 7 days. */
-export const TESTNET_HORIZON = "https://horizon-testnet.stellar.org";
-
 const HEX64 = /^[0-9a-f]{64}$/;
 
 async function getJson(url, init, timeoutMs) {

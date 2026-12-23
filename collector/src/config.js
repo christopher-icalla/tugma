@@ -14,7 +14,12 @@ export const ENV = Object.freeze({
   contractId: "COLLECTOR_CONTRACT_ID",
   networkPassphrase: "COLLECTOR_NETWORK_PASSPHRASE",
   db: "COLLECTOR_DB",
+  horizonUrl: "COLLECTOR_HORIZON_URL",
+  trustedSha256: "COLLECTOR_TRUSTED_SHA256",
 });
+
+/** Public Horizon for Testnet: corroborates imported references after RPC retention. */
+export const TESTNET_HORIZON = "https://horizon-testnet.stellar.org";
 
 /** More than an RPC accepts in one page is refused by it; the public Testnet RPC allows 10,000. */
 export const MAX_PAGE_LIMIT = 10_000;
@@ -28,7 +33,15 @@ export function resolveConfig(options = {}, env = process.env) {
     networkPassphrase: pick("networkPassphrase", TESTNET.networkPassphrase),
     db: pick("db", "tugma-events.db"),
     pageLimit: options.pageLimit ?? 100,
+    // "off" leaves Horizon out: corroboration then uses the RPC alone.
+    horizonUrl: pick("horizonUrl", TESTNET_HORIZON),
+    // SHA-256 checksums of archives the operator trusts as their own capture.
+    trustedSha256: [options.trustedSha256 ?? [], env[ENV.trustedSha256] ?? ""].flat().join(","),
   };
+  if (config.horizonUrl === "off") config.horizonUrl = null;
+  if (config.horizonUrl && (!URL.canParse(config.horizonUrl) || !/^https?:$/.test(new URL(config.horizonUrl).protocol))) {
+    throw new ConfigError(`The Horizon URL must be an http(s) address or "off", got "${redactEndpoint(config.horizonUrl)}".`);
+  }
   if (!URL.canParse(config.rpcUrl) || !/^https?:$/.test(new URL(config.rpcUrl).protocol)) {
     throw new ConfigError(`The RPC URL must be an http(s) address, got "${redactEndpoint(config.rpcUrl)}".`);
   }
