@@ -377,9 +377,39 @@ model StellarAttestation {
   reference_confirmed_at DateTime?
   // Why a reference is unconfirmed or missing (a conflict, or past RPC retention).
   reference_note         String?
+  // Archive imports (Sprint 2, D2). Set when the reference came from an archive:
+  // the import that supplied it, the SHA-256 of that archive's data file, the
+  // Attested event's id in it, and the RPC or Horizon endpoint that corroborated
+  // it (null for a trusted capture, which needs none).
+  reference_import_id        String?
+  reference_archive_sha256   String?
+  reference_event_id         String?
+  reference_corroborated_by  String?
 
   @@unique([evidence_package_id, version])
   @@map("stellar_attestations")
+}
+
+// One archive import (Sprint 2, D2): which archive, whether its checksum was
+// pinned as a trusted capture, and what happened to every candidate reference.
+// Append-only, like the audit log.
+model StellarReferenceImport {
+  id               String   @id @default(uuid())
+  organization_id  String
+  archive_format   String
+  archive_version  String?
+  archive_sha256   String
+  trusted          Boolean
+  imported_by      String
+  imported_by_name String
+  created_at       DateTime @default(now())
+  // Counts per outcome, e.g. { "RECOVERED": 5, "REJECTED": 2 }
+  summary          Json
+  // [{ package_id, version, transaction_hash, outcome, code, detail }]
+  results          Json
+
+  @@index([organization_id, created_at])
+  @@map("stellar_reference_imports")
 }
 
 // A transaction the API built for a user's wallet to sign. The submit step only
