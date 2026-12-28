@@ -25,7 +25,8 @@
     "web": "node bin/serve-web.js",
     "demo": "node demo/run-demo.js",
     "typecheck": "tsc -p test/types",
-    "test:browser": "node test/compat/browser.mjs"
+    "test:browser": "node test/compat/browser.mjs",
+    "check:install": "node scripts/check-install.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.2.0"

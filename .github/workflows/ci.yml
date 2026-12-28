@@ -82,6 +82,8 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:browser
+      - name: Install the packed release in a clean project and compile it
+        run: pnpm check:install
 
   collector:
     name: Event collector (Node)
