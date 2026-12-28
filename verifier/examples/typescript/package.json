@@ -1,0 +1,17 @@
+{
+  "name": "tugma-verify-typescript-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p .",
+    "check": "node dist/check.js"
+  },
+  "dependencies": {
+    "@tugma/verify": "file:../../tugma-verify.tgz",
+    "@stellar/stellar-sdk": "17.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.19.3"
+  }
+}

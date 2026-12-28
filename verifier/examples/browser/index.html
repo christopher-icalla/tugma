@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@tugma/verify in a browser</title>
+  <!-- The Stellar SDK's browser build, pinned with an integrity hash. -->
+  <script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.2.0/dist/stellar-sdk.min.js"
+          integrity="sha384-iiGSUCNti9bHQMbOTOp5AiZIRRgJH18I4MQj2E/+diWdn1Vl+ITA3iM4SLptxjPB"
+          crossorigin="anonymous"></script>
+  <!-- The release tarball, unpacked to ./vendor/tugma-verify (see README.md). -->
+  <script type="importmap">{ "imports": { "@tugma/verify/browser": "./vendor/tugma-verify/src/browser.js" } }</script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <h1>Check a TUGMA evidence package</h1>
+  <input id="file" type="file" accept=".json">
+  <pre id="out"></pre>
+</body>
+</html>
