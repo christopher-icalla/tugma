@@ -1,0 +1,103 @@
+{
+  "id": "08-document-valid",
+  "covers": "per-document",
+  "description": "One evidence record, listed in an attested package.",
+  "kind": "evidence",
+  "chain": {
+    "contract_id": "CC734HZAIWGKKFFD5CZNY73EC3YJJZYDK6IJQQLCZUOSD34U3SY33ZTH",
+    "attestations": [
+      {
+        "org": "org_3f9c0b1e7a2d4c58b6e1f0a9d2c3b4e5",
+        "package_id": "pkg-2026-01-01-2026-03-31",
+        "version": 1,
+        "hash": "98df54edca998902de7ea3c73521f7dd708e921fd9a2b4765f73d6e2959800e7",
+        "period_start": "2026-01-01",
+        "period_end": "2026-03-31",
+        "attester": "GBRPYHIL2CI3FNQ4BXLFMNDLFJUNPU2HY3ZMFSHONUCEOASW7QC7OX2H",
+        "attested_at": "2026-12-10T03:00:00.000Z",
+        "attested_ledger": 6200001,
+        "verifier": null,
+        "verified_at": null
+      }
+    ]
+  },
+  "input": {
+    "evidence": {
+      "format": "tugma.evidence-item",
+      "format_version": 1,
+      "evidence_id": "ev_0001",
+      "org": "org_3f9c0b1e7a2d4c58b6e1f0a9d2c3b4e5",
+      "content_hash": "e9223ece3315646edfa337e058e3bff5c0f0c80b27df50b9a972c59a8aa8ed90",
+      "hash_input": {
+        "title": "Access review Q1",
+        "sha256_of_file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "uploaded_at": "2026-02-03T10:00:00Z"
+      },
+      "canonical_hash_input": "{\"sha256_of_file\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"title\":\"Access review Q1\",\"uploaded_at\":\"2026-02-03T10:00:00Z\"}"
+    },
+    "package": {
+      "format": "tugma.evidence-package",
+      "format_version": 1,
+      "package_id": "pkg-2026-01-01-2026-03-31",
+      "period_start": "2026-01-01",
+      "period_end": "2026-03-31",
+      "org": "org_3f9c0b1e7a2d4c58b6e1f0a9d2c3b4e5",
+      "canonical_hash": "98df54edca998902de7ea3c73521f7dd708e921fd9a2b4765f73d6e2959800e7",
+      "hash_algorithm": "sha256",
+      "canonicalization": "json-sorted-keys-compact-utf8",
+      "network": {
+        "name": "TESTNET",
+        "passphrase": "Test SDF Network ; September 2015",
+        "contract_id": "CC734HZAIWGKKFFD5CZNY73EC3YJJZYDK6IJQQLCZUOSD34U3SY33ZTH"
+      },
+      "manifest": {
+        "period": [
+          "2026-01-01",
+          "2026-03-31"
+        ],
+        "regulatory_sources": [
+          "SRC-AMLC-2025",
+          "SRC-BSP-MORPS"
+        ],
+        "requirements": [
+          "REQ-001",
+          "REQ-002"
+        ],
+        "controls": [
+          "CTRL-001",
+          "CTRL-002",
+          "CTRL-005"
+        ],
+        "test_runs": [
+          "run-0a1b2c3d4e5f"
+        ],
+        "transactions": [
+          "TX-847291"
+        ],
+        "exceptions": [
+          "EXC-CTRL-005-TX-847291"
+        ],
+        "remediations": [
+          "rem-01"
+        ],
+        "evidence": [
+          "ev_0001:e9223ece3315646edfa337e058e3bff5c0f0c80b27df50b9a972c59a8aa8ed90",
+          "evd-0a1b2c3d4e:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        ],
+        "counts": {
+          "controls": 3,
+          "transactions": 1,
+          "exceptions": 1,
+          "evidence": 1,
+          "completeness": 100
+        }
+      },
+      "canonical_manifest": "{\"controls\":[\"CTRL-001\",\"CTRL-002\",\"CTRL-005\"],\"counts\":{\"completeness\":100,\"controls\":3,\"evidence\":1,\"exceptions\":1,\"transactions\":1},\"evidence\":[\"ev_0001:e9223ece3315646edfa337e058e3bff5c0f0c80b27df50b9a972c59a8aa8ed90\",\"evd-0a1b2c3d4e:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"],\"exceptions\":[\"EXC-CTRL-005-TX-847291\"],\"period\":[\"2026-01-01\",\"2026-03-31\"],\"regulatory_sources\":[\"SRC-AMLC-2025\",\"SRC-BSP-MORPS\"],\"remediations\":[\"rem-01\"],\"requirements\":[\"REQ-001\",\"REQ-002\"],\"test_runs\":[\"run-0a1b2c3d4e5f\"],\"transactions\":[\"TX-847291\"]}"
+    }
+  },
+  "expected": {
+    "status": "VALID",
+    "valid": true,
+    "exit": 0
+  }
+}
