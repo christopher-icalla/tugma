@@ -5,12 +5,18 @@ import { diffPackages } from "./diff.js";
 import { auditSigners } from "./signers.js";
 import { verifyEvidence } from "./evidence.js";
 import { verifyPackage } from "./verify.js";
+import * as sdkModule from "@stellar/stellar-sdk";
+import { horizonTransactions, verifyReferenceArchive } from "./archive.js";
+import { referenceProvenance } from "./provenance.js";
+import { TESTNET } from "./network.js";
 
 export const USAGE = `Usage: tugma-verify <package.json> [--json] [--rpc <url>] [--contract <C...>] [--horizon <url>]
        tugma-verify evidence <evidence.json> --package <package.json> [--json] [--rpc <url>] [--contract <C...>]
        tugma-verify batch <file-or-folder>... [--json] [--rpc <url>] [--contract <C...>]
        tugma-verify signers <package.json> [--json] [--rpc <url>] [--contract <C...>]
        tugma-verify diff <old-package.json> <new-package.json> [--json] [--offline] [--rpc <url>] [--contract <C...>]
+       tugma-verify references <archive-folder> [--trust-sha256 <sha256>]... [--package <package.json>] [--corroborate]
+                    [--offline] [--json] [--rpc <url>] [--contract <C...>] [--horizon <url>]
 
 Checks an exported TUGMA evidence package against the Stellar Testnet
 attestation contract through Soroban RPC. It never calls TUGMA's API.
@@ -20,7 +26,10 @@ attestation contract through Soroban RPC. It never calls TUGMA's API.
   --contract <C...>  attestation contract id (default: TUGMA's Testnet contract)
   --horizon <url>    Horizon endpoint, read for two-party attestations (default:
                      https://horizon-testnet.stellar.org)
-  --package <file>   (evidence) the package the evidence record should be listed in
+  --package <file>   (evidence) the package the evidence record should be listed in;
+                     (references) report the provenance of each version of this package
+  --trust-sha256 <s> (references) the SHA-256 of an archive you captured yourself; repeatable
+  --corroborate      (references) confirm an unpinned archive's references against Horizon
 
 "evidence" checks one exported evidence record: its content hash, its line in
 the package manifest, and the package on Stellar.
@@ -32,6 +41,16 @@ files named) and prints one line per file. It exits 0 only if all are valid.
 evidence whose content hash changed, and the period and counts. It also
 looks up which on-chain version each file is (skip with --offline). It exits
 0 if the manifests are identical and 1 if they differ.
+
+"references" checks a reference archive (made by tugma-collect references):
+the data file's SHA-256, worked out from its bytes, every reference against
+its envelope and call result and, unless --offline, against the contract. A
+reference is confirmed only when the archive's SHA-256 is pinned with
+--trust-sha256, or with --corroborate when Horizon returns the same
+transaction. Anything else is an unconfirmed candidate. With --package it
+lists each attested version as CONFIRMED, UNCONFIRMED or GAP. It exits 0
+when every reference is confirmed (and, with --package, no version is
+unconfirmed or a gap), 1 otherwise, and 2 if the archive is invalid.
 
 "signers" audits who attested and who countersigned every on-chain version of
 the package the file names, whether each wallet is still an authorized signer,
@@ -62,7 +81,7 @@ const SUMMARY = {
 
 export function parseArgs(argv) {
   const opts = { json: false, file: null, rpcUrl: undefined, contractId: undefined };
-  if (["evidence", "batch", "diff", "signers"].includes(argv[0])) {
+  if (["evidence", "batch", "diff", "signers", "references"].includes(argv[0])) {
     opts.mode = argv[0];
     argv = argv.slice(1);
   }
@@ -71,7 +90,13 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") opts.json = true;
-    else if (a === "--offline" && opts.mode === "diff") opts.offline = true;
+    else if (a === "--offline" && (opts.mode === "diff" || opts.mode === "references")) opts.offline = true;
+    else if (a === "--corroborate" && opts.mode === "references") opts.corroborate = true;
+    else if (a === "--trust-sha256" && opts.mode === "references") {
+      const v = argv[++i];
+      if (!/^[0-9a-fA-F]{64}$/.test(v ?? "")) throw new Error("--trust-sha256 needs a 64-character hex SHA-256");
+      (opts.trustedSha256 ??= []).push(v.toLowerCase());
+    }
     else if (KEYS[a]) {
       const v = argv[++i];
       if (!v) throw new Error(`${a} needs a value`);
@@ -85,7 +110,8 @@ export function parseArgs(argv) {
   if (opts.mode === "evidence" && opts.file && !opts.packageFile) throw new Error("evidence needs --package <package.json>");
   if (opts.mode === "diff" && opts.files.length && opts.files.length !== 2) throw new Error("diff needs exactly two package files");
   if (opts.files) opts.file = opts.files[0] ?? null;
-  if (opts.mode !== "evidence" && opts.packageFile) throw new Error("--package is only for the evidence command");
+  if (opts.mode !== "evidence" && opts.mode !== "references" && opts.packageFile) throw new Error("--package is only for the evidence and references commands");
+  if (opts.mode === "references" && opts.offline && opts.packageFile) throw new Error("--package reads the contract, so it can't be combined with --offline");
   return opts;
 }
 
@@ -164,6 +190,7 @@ export async function main(argv, deps) {
   if (opts.mode === "batch") return runBatch(opts, deps, out, err);
   if (opts.mode === "diff") return runDiff(opts, deps, out, err);
   if (opts.mode === "signers") return runSigners(opts, deps, out, err);
+  if (opts.mode === "references") return runReferences(opts, deps, out, err);
 
   const load = async (file) => JSON.parse(await (deps.readFile ?? readFile)(file, "utf8"));
   let first;
@@ -396,4 +423,86 @@ async function runSigners(opts, deps, out, err) {
   }
   out(opts.json ? JSON.stringify(audit, null, 2) : formatSigners(audit));
   return audit.ok ? 0 : 1;
+}
+
+const PROV_LABEL = { CONFIRMED: "CONFIRMED", UNCONFIRMED: "UNCONFIRMED", REJECTED: "REJECTED", GAP: "GAP" };
+const SOURCE_TEXT = { TRUSTED_CAPTURE: "trusted capture (pinned archive)", CORROBORATED_IMPORT: "corroborated by the network", IMPORT: "imported candidate" };
+
+/** Human-readable report of verifyReferenceArchive() and, optionally, referenceProvenance() results. */
+export function formatReferences(a, provenance = null) {
+  const head = {
+    TRUSTED: "TRUSTED ARCHIVE: its SHA-256 is pinned.",
+    UNTRUSTED: "UNTRUSTED ARCHIVE: its SHA-256 is not pinned, so its references are only candidates unless the network corroborated them.",
+    INVALID: "INVALID ARCHIVE: it fails an integrity check.",
+  }[a.status];
+  const lines = [head, ""];
+  for (const c of a.checks) lines.push(`  ${c.ok ? "[ok]  " : "[FAIL]"} ${c.name}: ${c.detail}`);
+  if (a.sha256) lines.push("", `  SHA-256      ${a.sha256}`);
+  if (a.references.length) {
+    lines.push("", `  References: ${a.counts.CONFIRMED} confirmed, ${a.counts.UNCONFIRMED} unconfirmed, ${a.counts.REJECTED} rejected`);
+    for (const r of a.references) {
+      const p = r.provenance;
+      lines.push(`    ${PROV_LABEL[p.status].padEnd(11)} ${r.package_id} v${r.version}  tx ${r.transaction_hash.slice(0, 16)}…  ledger ${r.ledger}  ${p.source ? SOURCE_TEXT[p.source] : p.note}`);
+    }
+  }
+  if (provenance) {
+    const s = provenance.summary;
+    lines.push("", `  Provenance of ${provenance.package_id} (${provenance.version_count} version(s) on-chain): ${s.CONFIRMED} confirmed, ${s.UNCONFIRMED} unconfirmed, ${s.GAP} gap`);
+    for (const v of provenance.versions) {
+      const p = v.provenance;
+      const what = p.status === "GAP" ? p.note : `tx ${p.transaction_hash}  ${SOURCE_TEXT[p.source]}${p.note ? ` (${p.note})` : ""}`;
+      lines.push(`    ${PROV_LABEL[p.status].padEnd(11)} v${v.version}  ledger ${v.ledger}  ${what}`);
+    }
+  }
+  lines.push("", "Archive provenance records where a reference came from. Only a pinned archive (your own capture) or the network's own copy confirms one.");
+  return lines.join("\n");
+}
+
+async function runReferences(opts, deps, out, err) {
+  const read = deps.readFile ?? readFile;
+  let manifest;
+  let data;
+  try {
+    manifest = await read(join(opts.file, "manifest.json"), "utf8");
+    data = await read(join(opts.file, "references.jsonl"), "utf8");
+  } catch (e) {
+    err(`Cannot read the archive in ${opts.file}: ${e.message}`);
+    return EXIT.USAGE;
+  }
+  let pkg = null;
+  if (opts.packageFile) {
+    try {
+      pkg = JSON.parse(await read(opts.packageFile, "utf8"));
+    } catch (e) {
+      err(`Cannot read ${opts.packageFile} as JSON: ${e.message}`);
+      return EXIT.USAGE;
+    }
+    if (typeof pkg?.org !== "string" || typeof pkg?.package_id !== "string") {
+      err("The package file does not name an organization and package (org, package_id).");
+      return EXIT.USAGE;
+    }
+  }
+  const sdk = deps.sdk ?? sdkModule;
+  const contractId = opts.contractId ?? TESTNET.contractId;
+  let archive;
+  let provenance = null;
+  try {
+    const chain = opts.offline ? null : deps.reader(readerOptions(opts));
+    const corroborate = opts.corroborate ? (deps.corroborate ?? horizonTransactions(opts.horizonUrl ?? TESTNET.horizonUrl)) : null;
+    archive = await verifyReferenceArchive(sdk, { manifest, data }, {
+      networkPassphrase: TESTNET.networkPassphrase,
+      contractId,
+      trustedSha256: opts.trustedSha256 ?? [],
+      chain,
+      corroborate,
+    });
+    if (pkg && archive.status !== "INVALID") provenance = await referenceProvenance(chain, pkg.org, pkg.package_id, [archive]);
+  } catch (e) {
+    err(`Could not reach the network: ${e.message}`);
+    return EXIT.NETWORK;
+  }
+  out(opts.json ? JSON.stringify(provenance ? { archive, provenance } : archive, null, 2) : formatReferences(archive, provenance));
+  if (archive.status === "INVALID") return EXIT.INVALID_FILE;
+  const confirmed = archive.counts.CONFIRMED === archive.references.length && (!provenance || provenance.summary.CONFIRMED === provenance.versions.length);
+  return confirmed ? 0 : 1;
 }
