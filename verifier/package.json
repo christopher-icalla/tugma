@@ -20,7 +20,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "verify": "node bin/tugma-verify.js",
     "web": "node bin/serve-web.js",
     "demo": "node demo/run-demo.js",
