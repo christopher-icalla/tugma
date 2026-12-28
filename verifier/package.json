@@ -23,7 +23,8 @@
     "test": "node --test",
     "verify": "node bin/tugma-verify.js",
     "web": "node bin/serve-web.js",
-    "demo": "node demo/run-demo.js"
+    "demo": "node demo/run-demo.js",
+    "typecheck": "tsc -p test/types"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.2.0"
@@ -39,5 +40,8 @@
     "README.md",
     "LICENSE"
   ],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }
