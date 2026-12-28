@@ -22,7 +22,9 @@ Checks an exported TUGMA evidence package against the Stellar Testnet
 attestation contract through Soroban RPC. It never calls TUGMA's API.
 
   --json             print the full result as JSON
-  --rpc <url>        Soroban RPC endpoint (default: https://soroban-testnet.stellar.org)
+  --rpc <url>        Soroban RPC endpoint (default: https://soroban-testnet.stellar.org).
+                     Repeat it to fail over: endpoints are tried in order, and the
+                     next one is used when one cannot be reached
   --contract <C...>  attestation contract id (default: TUGMA's Testnet contract)
   --horizon <url>    Horizon endpoint, read for two-party attestations (default:
                      https://horizon-testnet.stellar.org)
@@ -100,7 +102,10 @@ export function parseArgs(argv) {
     else if (KEYS[a]) {
       const v = argv[++i];
       if (!v) throw new Error(`${a} needs a value`);
-      opts[KEYS[a]] = v;
+      if (a === "--rpc") {
+        (opts.rpcUrls ??= []).push(v);
+        opts.rpcUrl ??= v;
+      } else opts[KEYS[a]] = v;
     } else if (a === "-h" || a === "--help") opts.help = true;
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (opts.files) opts.files.push(a);
@@ -116,7 +121,11 @@ export function parseArgs(argv) {
 }
 
 /** What the chain reader gets; --horizon only when given (the reader has a default). */
-const readerOptions = (opts) => ({ rpcUrl: opts.rpcUrl, contractId: opts.contractId, ...(opts.horizonUrl ? { horizonUrl: opts.horizonUrl } : {}) });
+const readerOptions = (opts) => ({
+  ...(opts.rpcUrls?.length > 1 ? { rpcUrls: opts.rpcUrls } : { rpcUrl: opts.rpcUrl }),
+  contractId: opts.contractId,
+  ...(opts.horizonUrl ? { horizonUrl: opts.horizonUrl } : {}),
+});
 
 const EVIDENCE_SUMMARY = {
   VALID: "VALID: this evidence record is listed in the package, and the package is the one attested on Stellar.",

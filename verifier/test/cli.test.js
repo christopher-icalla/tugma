@@ -56,6 +56,13 @@ test("passes --rpc and --contract to the chain reader", async () => {
   assert.deepEqual(r.seen, [{ rpcUrl: "https://rpc.example", contractId: "CXYZ" }]);
 });
 
+test("a repeated --rpc gives the reader every endpoint, in order", async () => {
+  const bundle = await exportedPackage();
+  const r = await run(["pkg.json", "--rpc", "https://a.example", "--rpc", "https://b.example"], { bundle });
+  assert.deepEqual(r.seen, [{ rpcUrls: ["https://a.example", "https://b.example"], contractId: undefined }]);
+  assert.equal(parseArgs(["f.json", "--rpc", "https://a.example"]).rpcUrl, "https://a.example");
+});
+
 test("exits 2 on bad input and 3 when the network fails", async () => {
   assert.equal((await run([])).code, 2);
   assert.equal((await run(["a.json", "b.json"])).code, 2);

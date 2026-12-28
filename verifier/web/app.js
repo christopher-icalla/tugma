@@ -112,7 +112,8 @@ function showError(message) {
 
 function reader() {
   return createChainReader(sdk, {
-    rpcUrl: $("rpc").value.trim(),
+    // Several endpoints (separated by spaces, commas or new lines) are tried in order.
+    rpcUrls: $("rpc").value.split(/[\s,]+/).filter(Boolean),
     contractId: $("contract").value.trim(),
     networkPassphrase: TESTNET.networkPassphrase,
     horizonUrl: $("horizon").value.trim() || TESTNET.horizonUrl,
