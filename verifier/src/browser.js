@@ -8,7 +8,7 @@
  */
 export { canonicalJson } from "./canonical.js";
 export { sha256Hex } from "./hash.js";
-export { createChainReader, normalizeAttestation, withRetry } from "./chain.js";
+export { createChainReader, createFailover, normalizeAttestation, withRetry } from "./chain.js";
 export { verifyMany, describeRow } from "./bulk.js";
 export { diffManifests, diffPackages } from "./diff.js";
 export { auditSigners, MAX_AUDIT_VERSIONS } from "./signers.js";

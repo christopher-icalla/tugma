@@ -19,6 +19,8 @@ import {
 import * as browser from "@tugma/verify/browser";
 
 const chain: ChainReader = createChainReader(sdk, TESTNET);
+const failover: ChainReader = createChainReader(sdk, { ...TESTNET, rpcUrls: ["https://soroban-testnet.stellar.org", "https://rpc.example"] });
+const answered: string | null | undefined = failover.rpcEndpoint;
 const version: 1 = EXPORT_FORMAT_VERSION;
 
 async function check(file: unknown): Promise<PackageStatus> {
@@ -59,4 +61,4 @@ browser.testnetReader();
 // @ts-expect-error statuses are a closed set
 const wrong: PackageStatus = "OK";
 
-export { batch, check, d, evidence, provenance, reader, text, version, wrong };
+export { answered, batch, check, d, evidence, provenance, reader, text, version, wrong };

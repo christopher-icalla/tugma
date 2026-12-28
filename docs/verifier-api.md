@@ -42,6 +42,12 @@ testnetReader(overrides?): ChainReader            // Node.js entry: TESTNET with
 TESTNET                                            // { rpcUrl, contractId, networkPassphrase, horizonUrl }
 ```
 
+Give `rpcUrls` instead of `rpcUrl` to fail over between endpoints: they are tried in order, each retried first, and the next one is used only when a call throws (the endpoint could not be reached or failed). A simulation error is the contract's answer and is never failed over. The endpoint that answered is tried first next time, and `reader.rpcEndpoint` names it. With one endpoint the behavior is unchanged. `createFailover` is the same mechanism on its own.
+
+```ts
+const chain = createChainReader(sdk, { ...TESTNET, rpcUrls: ["https://soroban-testnet.stellar.org", "https://your-provider.example/soroban"] });
+```
+
 A `ChainReader` is read-only: every read is a transaction simulation, nothing is signed or submitted. Its methods are `verify(hash)`, `versionCount(org, packageId)`, `get(org, packageId, version)`, `isSigner(org, address)` and `verifySignedMessage(address, message, signature)`; with a `horizonUrl` it also checks both signatures of a two-party attestation. Any object with these methods can stand in for it (tests, offline tools).
 
 The contract is always taken from the reader, never from the file being checked.
@@ -118,7 +124,7 @@ Within version 1 of the export formats, a release never changes a verdict for th
 
 ## Command line
 
-`tugma-verify` is installed with the package. Existing commands and exit codes are unchanged; `references` was added in 0.2.0. Run `tugma-verify --help`, or see [verify-a-package.md](verify-a-package.md).
+`tugma-verify` is installed with the package. Existing commands and exit codes are unchanged; `references` was added in 0.2.0, and from 1.0.0 `--rpc` can be repeated to fail over between endpoints. Run `tugma-verify --help`, or see [verify-a-package.md](verify-a-package.md).
 
 | Exit | Meaning |
 |---|---|

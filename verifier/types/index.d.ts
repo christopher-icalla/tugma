@@ -66,7 +66,10 @@ export interface ExportSignature {
 // ---------------------------------------------------------------- network
 
 export interface NetworkConfig {
+  /** One Soroban RPC endpoint. */
   rpcUrl: string;
+  /** Several endpoints, tried in order (failover); used instead of rpcUrl when given. */
+  rpcUrls?: string[];
   contractId: string;
   networkPassphrase: string;
   horizonUrl?: string;
@@ -99,6 +102,10 @@ export interface ChainReader {
   contractId: string;
   networkPassphrase?: string;
   horizonUrl?: string | null;
+  /** The Soroban RPC endpoints, in the order they are tried. */
+  rpcUrls?: string[];
+  /** The endpoint that answered the last read (null before the first). */
+  readonly rpcEndpoint?: string | null;
   verify(hashHex: string): Promise<Attestation | null>;
   versionCount(org: string, packageId: string): Promise<number>;
   get(org: string, packageId: string, version: number): Promise<Attestation | null>;
@@ -110,13 +117,19 @@ export interface ChainReader {
 
 export declare function createChainReader(
   sdk: StellarSdk,
-  options: NetworkConfig,
-  server?: unknown,
+  options: Omit<NetworkConfig, "rpcUrl"> & { rpcUrl?: string },
+  server?: unknown | unknown[],
   horizon?: { fetchJson?: (url: string) => Promise<unknown> },
 ): ChainReader;
 
 /** A chain reader for TUGMA's Testnet contract, any field overridden (Node.js entry only). */
 export declare function testnetReader(overrides?: Partial<NetworkConfig>): ChainReader;
+
+/** Calls endpoint after endpoint until one answers (each retried first); the one that answered is tried first next time. */
+export declare function createFailover<S>(
+  endpoints: { url: string; server: S }[],
+  options?: { attempts?: number; delayMs?: number },
+): { readonly last: string | null; call<T>(fn: (server: S) => Promise<T>): Promise<T> };
 
 export declare function normalizeAttestation(raw: unknown): Attestation | null;
 export declare function withRetry<T>(fn: () => Promise<T>, attempts?: number, delayMs?: number): Promise<T>;
