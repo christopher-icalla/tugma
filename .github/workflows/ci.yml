@@ -76,6 +76,12 @@ jobs:
           cache-dependency-path: verifier/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - name: Type-check the published declarations
+        run: pnpm typecheck
+      - name: Compatibility fixtures in a browser
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:browser
 
   collector:
     name: Event collector (Node)
