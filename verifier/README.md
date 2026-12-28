@@ -28,4 +28,35 @@ pnpm test
 | `web/` | Browser page (static files) |
 | `test/vectors.json` | Test vectors shared with the backend |
 
+## Install a release
+
+Each release on GitHub (tags `verify-v*`) has `tugma-verify-<version>.tgz` and its SHA-256:
+
+```bash
+sha256sum -c tugma-verify-0.2.0.tgz.sha256
+npm install ./tugma-verify-0.2.0.tgz
+```
+
+```ts
+import { testnetReader, verifyPackage } from "@tugma/verify";          // Node.js
+import { createChainReader, TESTNET } from "@tugma/verify/browser";    // browsers: pass globalThis.StellarSdk
+```
+
+TypeScript declarations are included. The API is documented in [docs/verifier-api.md](../docs/verifier-api.md), with examples in [examples/typescript](examples/typescript) and [examples/browser](examples/browser).
+
+```bash
+node bin/tugma-verify.js references ../docs/events/references/v1.0.0 --contract CDAAGUZX… --trust-sha256 f1405220…   # a reference archive
+pnpm typecheck          # the declarations against real usage
+pnpm test:browser       # the twelve compatibility fixtures in headless Chromium
+pnpm check:install      # pack, install in a clean project, compile and run
+```
+
+| Path | |
+|---|---|
+| `src/reference.js`, `src/archive.js`, `src/provenance.js` | Transaction references, reference archives and per-version provenance (the collector's and the API's rules) |
+| `src/browser.js`, `types/` | Browser entry and TypeScript declarations |
+| `test/compat/` | The twelve compatibility fixtures and their library, CLI and browser runners |
+| `examples/` | TypeScript and browser examples using the released package |
+| `CHANGELOG.md` | What each release changed |
+
 Full guide: [docs/verify-a-package.md](../docs/verify-a-package.md).
