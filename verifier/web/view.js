@@ -113,3 +113,57 @@ export function batchViewModel(batch, explorerUrl) {
     rows,
   };
 }
+
+const EVIDENCE_HEADLINE = {
+  VALID: ["VALID", "This evidence record is listed in the package, and the package is the one attested on Stellar."],
+  TAMPERED: ["NOT VALID: TAMPERED", "The evidence record was changed after it was exported."],
+  NOT_IN_PACKAGE: ["NOT VALID: NOT IN PACKAGE", "The package does not list this evidence record."],
+  PACKAGE_NOT_VALID: ["NOT VALID: PACKAGE NOT VALID", "The record is listed, but the package fails verification."],
+  INVALID_FILE: ["NOT VALID", "This is not a TUGMA evidence-record export."],
+};
+
+/** Rows for a verifyEvidence() result. */
+export function evidenceViewModel(result) {
+  const [title, summary] = EVIDENCE_HEADLINE[result.status];
+  return {
+    status: result.status,
+    valid: result.valid,
+    title,
+    summary,
+    checks: result.checks.map((c) => ({ ok: c.ok, text: `${c.name}: ${c.detail}` })),
+    details: [["Evidence id", result.evidence_id ?? ""], ["Manifest entry", result.manifest_entry ?? ""]].filter(([, v]) => v),
+    package: result.package ? viewModel(result.package) : null,
+  };
+}
+
+const ARCHIVE_HEADLINE = {
+  TRUSTED: ["TRUSTED ARCHIVE", "Its SHA-256 is one you pinned, so its checked references are confirmed."],
+  UNTRUSTED: ["UNTRUSTED ARCHIVE", "Its SHA-256 is not pinned: its references are only unconfirmed candidates."],
+  INVALID: ["INVALID ARCHIVE", "The archive fails an integrity check."],
+};
+const SOURCE = { TRUSTED_CAPTURE: "trusted capture", CORROBORATED_IMPORT: "corroborated by the network", IMPORT: "imported candidate" };
+
+/** Rows for a reference archive check, with per-version provenance when a package was given. */
+export function archiveViewModel({ archive, provenance }) {
+  const [title, summary] = ARCHIVE_HEADLINE[archive.status];
+  return {
+    status: archive.status,
+    valid: archive.status === "TRUSTED",
+    title,
+    summary,
+    sha256: archive.sha256,
+    checks: archive.checks.map((c) => ({ ok: c.ok, text: `${c.name}: ${c.detail}` })),
+    references: archive.references.map((r) => ({
+      status: r.provenance.status,
+      text: `${r.package_id} v${r.version}, ledger ${r.ledger}: ${r.provenance.source ? SOURCE[r.provenance.source] : r.provenance.note}`,
+      hash: r.transaction_hash,
+    })),
+    versions: (provenance?.versions ?? []).map((v) => ({
+      status: v.provenance.status,
+      text: `v${v.version}, ledger ${v.ledger}: ${v.provenance.status === "GAP" ? v.provenance.note : SOURCE[v.provenance.source]}`,
+      hash: v.provenance.transaction_hash ?? "",
+    })),
+    counts: archive.counts,
+    summaryCounts: provenance?.summary ?? null,
+  };
+}

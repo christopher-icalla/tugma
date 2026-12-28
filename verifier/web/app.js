@@ -1,8 +1,7 @@
 import { createChainReader } from "../src/chain.js";
 import { TESTNET } from "../src/network.js";
-import { verifyMany } from "../src/bulk.js";
-import { verifyPackage } from "../src/verify.js";
-import { batchViewModel, expectedHashFrom, viewModel } from "./view.js";
+import { checkFiles } from "./check.js";
+import { archiveViewModel, batchViewModel, evidenceViewModel, expectedHashFrom, viewModel } from "./view.js";
 
 // The SDK's browser build (loaded by index.html with a pinned integrity hash).
 const sdk = globalThis.StellarSdk;
@@ -120,49 +119,71 @@ function reader() {
   });
 }
 
-async function check(file) {
-  $("status").textContent = `Checking ${file.name} against Stellar Testnet…`;
+function renderEvidence(evm) {
+  const out = $("result");
+  out.replaceChildren();
+  out.className = evm.valid ? "result valid" : "result invalid";
+  out.append(el("h2", null, evm.title), el("p", "summary", evm.summary));
+  const checks = el("ul", "checks");
+  for (const c of evm.checks) checks.append(el("li", c.ok ? "ok" : "fail", `${c.ok ? "✓" : "✗"} ${c.text}`));
+  out.append(checks);
+  const dl = el("dl");
+  for (const [k, v] of evm.details) dl.append(el("dt", null, k), el("dd", "mono", v));
+  out.append(dl);
+  if (evm.package) {
+    out.append(el("h3", null, `Package: ${evm.package.title}`));
+    renderDetails(out, evm.package);
+    out.append(el("p", "limitation", evm.package.limitation), contractLink(evm.package.contractLink));
+  }
+  out.hidden = false;
+}
+
+function renderArchive(avm) {
+  const out = $("result");
+  out.replaceChildren();
+  out.className = avm.valid ? "result valid" : "result invalid";
+  out.append(el("h2", null, avm.title), el("p", "summary", avm.summary));
+  if (avm.sha256) out.append(el("p", "mono", `Archive SHA-256 ${avm.sha256}`));
+  const checks = el("ul", "checks");
+  for (const c of avm.checks) checks.append(el("li", c.ok ? "ok" : "fail", `${c.ok ? "✓" : "✗"} ${c.text}`));
+  out.append(checks);
+  const list = (title, rows) => {
+    if (!rows.length) return;
+    out.append(el("h3", null, title));
+    const ol = el("ul", "checks");
+    for (const r of rows) {
+      const li = el("li", r.status === "CONFIRMED" ? "ok" : "fail", `${r.status} ${r.text}`);
+      if (r.hash) li.append(el("span", "mono hash", r.hash));
+      ol.append(li);
+    }
+    out.append(ol);
+  };
+  list(`References: ${avm.counts.CONFIRMED} confirmed, ${avm.counts.UNCONFIRMED} unconfirmed, ${avm.counts.REJECTED} rejected`, avm.references);
+  if (avm.summaryCounts) list(`Provenance per version: ${avm.summaryCounts.CONFIRMED} confirmed, ${avm.summaryCounts.UNCONFIRMED} unconfirmed, ${avm.summaryCounts.GAP} gap`, avm.versions);
+  out.append(el("p", "limitation", "Archive provenance records where a reference came from. Only an archive you pinned (your own capture) or the network's own copy confirms one."));
+  out.hidden = false;
+}
+
+async function handle(fileList) {
+  const list = Array.from(fileList ?? []);
+  if (!list.length) return;
+  $("status").textContent = `Checking ${list.length === 1 ? list[0].name : `${list.length} files`} against Stellar Testnet…`;
   $("result").hidden = true;
   try {
-    let bundle;
-    try {
-      bundle = JSON.parse(await file.text());
-    } catch {
-      showError("The file is not valid JSON.");
-      return;
-    }
-    render(viewModel(await verifyPackage(bundle, reader()), undefined, expectedHash));
+    const files = [];
+    for (const f of list) files.push({ name: f.name, text: await f.text() });
+    const pins = $("pins").value.split(/[\s,]+/).filter(Boolean);
+    const r = await checkFiles(sdk, files, reader(), { networkPassphrase: TESTNET.networkPassphrase, trustedSha256: pins });
+    if (r.kind === "error") showError(r.message);
+    else if (r.kind === "package") render(viewModel(r.result, undefined, expectedHash));
+    else if (r.kind === "evidence") renderEvidence(evidenceViewModel(r.result));
+    else if (r.kind === "archive") renderArchive(archiveViewModel(r.result));
+    else renderBatch(batchViewModel(r.result));
   } catch (e) {
     showError(`Soroban RPC could not be reached or returned an error: ${e.message}`);
   } finally {
     $("status").textContent = "";
   }
-}
-
-async function checkMany(files) {
-  $("status").textContent = `Checking ${files.length} files against Stellar Testnet…`;
-  $("result").hidden = true;
-  try {
-    const entries = [];
-    for (const file of files) {
-      try {
-        entries.push({ name: file.name, bundle: JSON.parse(await file.text()) });
-      } catch {
-        entries.push({ name: file.name, error: "not valid JSON" });
-      }
-    }
-    renderBatch(batchViewModel(await verifyMany(entries, reader())));
-  } catch (e) {
-    showError(`Soroban RPC could not be reached or returned an error: ${e.message}`);
-  } finally {
-    $("status").textContent = "";
-  }
-}
-
-function handle(fileList) {
-  const files = Array.from(fileList ?? []);
-  if (files.length === 1) check(files[0]);
-  else if (files.length > 1) checkMany(files);
 }
 
 $("file").addEventListener("change", (e) => handle(e.target.files));

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import * as sdk from "@stellar/stellar-sdk";
 import { runCli } from "./compat/cli.js";
+import { runPage } from "./compat/page.js";
 import { runLibrary } from "./compat/library.js";
 import { expectedVerdict, verdict } from "./compat/verdict.js";
 
@@ -27,5 +28,13 @@ for (const fixture of FIXTURES) {
     assert.ok(result, stderr);
     assert.deepEqual(verdict(fixture, result), expectedVerdict(fixture));
     assert.equal(code, fixture.expected.exit, "exit code");
+  });
+}
+
+for (const fixture of FIXTURES) {
+  test(`browser page logic (web/check.js): ${fixture.id}`, async () => {
+    const { kind, result } = await runPage(sdk, fixture);
+    assert.notEqual(kind, "error");
+    assert.deepEqual(verdict(fixture, result), expectedVerdict(fixture));
   });
 }

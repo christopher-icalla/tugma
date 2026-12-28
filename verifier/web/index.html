@@ -18,8 +18,8 @@
 
     <p id="expected" class="expected mono"></p>
     <label id="drop" class="drop" for="file">
-      <span>Drop a <code>tugma-pkg-….json</code> file here, or click to choose one. Choose several to check them all at once.</span>
-      <input id="file" type="file" accept="application/json,.json" multiple>
+      <span>Drop a <code>tugma-pkg-….json</code> file here, or click to choose one. Choose several to check them all at once, an evidence record with its package, or a reference archive's manifest.json and references.jsonl.</span>
+      <input id="file" type="file" accept="application/json,.json,.jsonl" multiple>
     </label>
     <p id="status" class="status" role="status" aria-live="polite"></p>
 
@@ -30,6 +30,7 @@
       <label>Soroban RPC <input id="rpc" type="url" spellcheck="false"></label>
       <label>Attestation contract <input id="contract" type="text" spellcheck="false"></label>
       <label>Horizon (two-party attestation signers) <input id="horizon" type="url" spellcheck="false"></label>
+      <label>Pinned reference-archive SHA-256 (your own captures; one per line) <textarea id="pins" rows="2" spellcheck="false"></textarea></label>
       <p>The contract is set here, never taken from the file. Defaults are TUGMA's public Testnet deployment.</p>
     </details>
 
