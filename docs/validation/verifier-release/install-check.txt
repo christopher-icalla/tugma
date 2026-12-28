@@ -1,0 +1,6 @@
+[1/5] packed %TEMP%\tugma-verify-install-3pCN3O\tugma-verify-1.0.0.tgz
+[2/5] installed @tugma/verify 1.0.0 into a clean project
+[3/5] compiled the TypeScript example (strict) against the shipped declarations
+[4/5] ran the example: TRUSTED f1405220a046a9a54ad3e0486f77972f9cef1ecb20feb24077940a95743238cb
+[5/5] imported both entry points (39 exports in Node.js, 38 in the browser entry)
+install check passed

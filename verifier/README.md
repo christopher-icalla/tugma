@@ -33,8 +33,8 @@ pnpm test
 Each release on GitHub (tags `verify-v*`) has `tugma-verify-<version>.tgz` and its SHA-256:
 
 ```bash
-sha256sum -c tugma-verify-0.2.0.tgz.sha256
-npm install ./tugma-verify-0.2.0.tgz
+sha256sum -c tugma-verify-1.0.0.tgz.sha256
+npm install ./tugma-verify-1.0.0.tgz
 ```
 
 ```ts

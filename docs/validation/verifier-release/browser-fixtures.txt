@@ -1,0 +1,14 @@
+browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36
+ok    01-original                    {"status":"VALID","valid":true}
+ok    02-modified                    {"status":"TAMPERED","valid":false}
+ok    03-modified-rehashed           {"status":"NOT_ATTESTED","valid":false}
+ok    04-mismatched-period           {"status":"MISMATCH","valid":false}
+ok    05-malformed                   {"status":"INVALID_FILE","valid":false}
+ok    06-signed                      {"status":"VALID","valid":true,"signer":"GDVEU3DD4KOFECV66VIHWEZOYX4ZKR3WV27L464SIIPOU2IUI3JCZA57"}
+ok    07-signed-other-hash           {"status":"BAD_SIGNATURE","valid":false}
+ok    08-document-valid              {"status":"VALID","valid":true}
+ok    09-document-modified           {"status":"TAMPERED","valid":false}
+ok    10-document-not-listed         {"status":"NOT_IN_PACKAGE","valid":false}
+ok    11-history-superseded          {"status":"VALID","valid":true,"latest_version":2,"history_count":2}
+ok    12-provenance-pinned-archive   {"status":"TRUSTED","references":{"CONFIRMED":7,"UNCONFIRMED":0,"REJECTED":0},"provenance":{"CONFIRMED":2,"UNCONFIRMED":0,"GAP":1}}
+all 12 fixtures reach the same verdict in the browser
