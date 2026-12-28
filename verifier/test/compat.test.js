@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import * as sdk from "@stellar/stellar-sdk";
+import { runCli } from "./compat/cli.js";
 import { runLibrary } from "./compat/library.js";
 import { expectedVerdict, verdict } from "./compat/verdict.js";
 
@@ -17,5 +18,14 @@ test("twelve fixtures cover every case the release promises", () => {
 for (const fixture of FIXTURES) {
   test(`library: ${fixture.id}`, async () => {
     assert.deepEqual(verdict(fixture, await runLibrary(sdk, fixture)), expectedVerdict(fixture));
+  });
+}
+
+for (const fixture of FIXTURES) {
+  test(`cli: ${fixture.id}`, async () => {
+    const { code, result, stderr } = await runCli(fixture);
+    assert.ok(result, stderr);
+    assert.deepEqual(verdict(fixture, result), expectedVerdict(fixture));
+    assert.equal(code, fixture.expected.exit, "exit code");
   });
 }
