@@ -16,13 +16,19 @@ const SIMULATION_SOURCE = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 const NOT_FOUND = /Error\(Contract, #3\)/;
 
 /**
- * @param {object} options  rpcUrl, contractId, networkPassphrase; horizonUrl (optional) also checks
- *   who signed two-party attestations
- * @param {object} [server]  a Soroban RPC stand-in (tests)
+ * @param {object} options  rpcUrl (or rpcUrls, tried in order), contractId, networkPassphrase;
+ *   horizonUrl (optional) also checks who signed two-party attestations
+ * @param {object | object[]} [server]  Soroban RPC stand-in(s), one per URL (tests)
  * @param {{ fetchJson?: (url: string) => Promise<object> }} [horizon]  a Horizon stand-in (tests)
  */
-export function createChainReader(sdk, { rpcUrl, contractId, networkPassphrase, horizonUrl }, server, horizon = {}) {
-  const rpcServer = server ?? new sdk.rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
+export function createChainReader(sdk, { rpcUrl, rpcUrls, contractId, networkPassphrase, horizonUrl }, server, horizon = {}) {
+  const urls = [...new Set((rpcUrls?.length ? rpcUrls : [rpcUrl]).map((u) => String(u ?? "").trim()).filter(Boolean))];
+  const stand = server === undefined || server === null ? null : Array.isArray(server) ? server : [server];
+  if (!urls.length && !stand) throw new Error("A Soroban RPC URL is needed.");
+  const endpoints = stand
+    ? stand.map((s, i) => ({ url: urls[i] ?? `rpc-${i + 1}`, server: s }))
+    : urls.map((u) => ({ url: u, server: new sdk.rpc.Server(u, { allowHttp: u.startsWith("http://") }) }));
+  const rpc = createFailover(endpoints);
   const contract = new sdk.Contract(contractId);
 
   async function read(method, ...args) {
@@ -33,7 +39,7 @@ export function createChainReader(sdk, { rpcUrl, contractId, networkPassphrase, 
       .addOperation(contract.call(method, ...args))
       .setTimeout(30)
       .build();
-    const sim = await withRetry(() => rpcServer.simulateTransaction(tx));
+    const sim = await rpc.call((s) => s.simulateTransaction(tx));
     if (sdk.rpc.Api.isSimulationError(sim)) {
       if (NOT_FOUND.test(String(sim.error))) return null;
       throw new Error(`Contract read ${method} failed: ${sim.error}`);
@@ -47,6 +53,12 @@ export function createChainReader(sdk, { rpcUrl, contractId, networkPassphrase, 
     contractId,
     networkPassphrase,
     horizonUrl: horizonUrl ?? null,
+    /** The Soroban RPC endpoints, in the order they are tried. */
+    rpcUrls: endpoints.map((e) => e.url),
+    /** The endpoint that answered the last read (null before the first one). */
+    get rpcEndpoint() {
+      return rpc.last;
+    },
     /**
      * For an attester account with several signers (a two-party attestation):
      * every signer, whether its signature on the attestation transaction
@@ -81,7 +93,7 @@ export function createChainReader(sdk, { rpcUrl, contractId, networkPassphrase, 
      * ledger. Throws rather than return a partial list.
      */
     async signerChanges(org, { maxPages = 100 } = {}) {
-      const health = await withRetry(() => rpcServer.getHealth());
+      const health = await rpc.call((s) => s.getHealth());
       const fromLedger = Number(health.oldestLedger) + 1;
       const filters = [{
         type: "contract",
@@ -93,7 +105,7 @@ export function createChainReader(sdk, { rpcUrl, contractId, networkPassphrase, 
       let latest = Number(health.latestLedger);
       let complete = false;
       for (let page = 0; page < maxPages; page++) {
-        const res = await withRetry(() => rpcServer.getEvents(cursor ? { filters, cursor, limit: 100 } : { startLedger: fromLedger, filters, limit: 100 }));
+        const res = await rpc.call((s) => s.getEvents(cursor ? { filters, cursor, limit: 100 } : { startLedger: fromLedger, filters, limit: 100 }));
         for (const ev of res.events ?? []) {
           const data = sdk.scValToNative(ev.value);
           changes.push({
@@ -144,6 +156,38 @@ export async function withRetry(call, attempts = 3, delayMs = 500) {
       await new Promise((r) => setTimeout(r, delayMs * i));
     }
   }
+}
+
+/**
+ * Calls one Soroban RPC endpoint after another until one answers. Each endpoint
+ * is retried first (withRetry); only a call that throws (the endpoint could not
+ * be reached or failed) moves on to the next. A simulation error is an answer
+ * about the contract, so it is returned, not failed over. The endpoint that
+ * answered is tried first next time. With a single endpoint the behavior and
+ * the error are exactly as before.
+ */
+export function createFailover(endpoints, { attempts = endpoints.length > 1 ? 2 : 3, delayMs = 500 } = {}) {
+  let preferred = 0;
+  const state = {
+    last: null,
+    async call(fn) {
+      const errors = [];
+      for (let k = 0; k < endpoints.length; k++) {
+        const i = (preferred + k) % endpoints.length;
+        try {
+          const result = await withRetry(() => fn(endpoints[i].server), attempts, delayMs);
+          preferred = i;
+          state.last = endpoints[i].url;
+          return result;
+        } catch (e) {
+          if (endpoints.length === 1) throw e;
+          errors.push(`${endpoints[i].url}: ${e.message}`);
+        }
+      }
+      throw new Error(`every Soroban RPC endpoint failed (${errors.join("; ")})`);
+    },
+  };
+  return state;
 }
 
 /** The ledger an event cursor ("<toid>-<index>") has reached, or null if it has none. */
