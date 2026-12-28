@@ -195,4 +195,5 @@ export interface EvidenceResult {
 export declare function verifyEvidence(item: unknown, bundle: unknown, chain: ChainReader): Promise<EvidenceResult>;
 
 export * from "./more.js";
+export * from "./provenance.js";
 import type { MultisigResult } from "./more.js";

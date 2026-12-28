@@ -15,5 +15,8 @@ export { auditSigners, MAX_AUDIT_VERSIONS } from "./signers.js";
 export { checkAttestationSigners, createHorizonSigners, isMultisigAccount, readAttestationSigners, LABELS as MULTISIG_LABELS } from "./multisig.js";
 export { verifyEvidence, EVIDENCE_FORMAT } from "./evidence.js";
 export { exportMessage, parseExportMessage, checkExportSignature } from "./signature.js";
+export { checkReference, REJECT, REFERENCE_FORMAT, REFERENCE_FORMAT_VERSION } from "./reference.js";
+export { verifyReferenceArchive, horizonTransactions, REFERENCE_ARCHIVE_FORMAT, REFERENCE_ARCHIVE_FORMAT_VERSION } from "./archive.js";
+export { referenceProvenance } from "./provenance.js";
 export { verifyPackage, versionHistory, MAX_VERSIONS, LIMITATION, EXPORT_FORMAT, EXPORT_FORMAT_VERSION } from "./verify.js";
 export { TESTNET } from "./network.js";

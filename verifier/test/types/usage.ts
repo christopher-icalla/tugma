@@ -9,6 +9,9 @@ import {
   verifyEvidence,
   verifyMany,
   verifyPackage,
+  verifyReferenceArchive,
+  referenceProvenance,
+  type ArchiveResult,
   type ChainReader,
   type PackageResult,
   type PackageStatus,
@@ -36,6 +39,17 @@ async function batch() {
   return r.rows.map((row) => row.status);
 }
 
+async function provenance(manifest: string, data: string) {
+  const archive: ArchiveResult = await verifyReferenceArchive(sdk, { manifest, data }, { ...TESTNET, trustedSha256: ["f1405220"], chain });
+  for (const r of archive.references) {
+    if (r.provenance.status === "CONFIRMED") console.log(r.provenance.source, r.provenance.archive.sha256);
+    if (!r.check.ok) console.log(r.check.code);
+  }
+  const p = await referenceProvenance(chain, "org_1", "pkg-1", [archive]);
+  const gap: number = p.summary.GAP;
+  return p.versions.map((v) => (v.provenance.status === "GAP" ? v.ledger : v.provenance.transaction_hash)).concat(gap);
+}
+
 const d = diffManifests({ period: ["a", "b"] }, { period: ["a", "c"] });
 const text: string = canonicalJson({ b: 1, a: 2 });
 const reader: ChainReader = browser.createChainReader(sdk, TESTNET);
@@ -45,4 +59,4 @@ browser.testnetReader();
 // @ts-expect-error statuses are a closed set
 const wrong: PackageStatus = "OK";
 
-export { batch, check, d, evidence, reader, text, version, wrong };
+export { batch, check, d, evidence, provenance, reader, text, version, wrong };
