@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import * as sdk from "@stellar/stellar-sdk";
+import { runLibrary } from "./compat/library.js";
+import { expectedVerdict, verdict } from "./compat/verdict.js";
+
+const dir = new URL("./compat/fixtures/", import.meta.url);
+export const FIXTURES = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+
+test("twelve fixtures cover every case the release promises", () => {
+  assert.equal(FIXTURES.length, 12);
+  const covers = new Set(FIXTURES.map((f) => f.covers));
+  for (const c of ["original", "modified", "mismatched", "malformed", "signed", "per-document", "history", "provenance"]) assert.ok(covers.has(c), c);
+});
+
+for (const fixture of FIXTURES) {
+  test(`library: ${fixture.id}`, async () => {
+    assert.deepEqual(verdict(fixture, await runLibrary(sdk, fixture)), expectedVerdict(fixture));
+  });
+}
