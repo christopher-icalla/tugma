@@ -1,14 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
 import * as sdk from "@stellar/stellar-sdk";
 import { runCli } from "./compat/cli.js";
 import { runPage } from "./compat/page.js";
 import { runLibrary } from "./compat/library.js";
 import { expectedVerdict, verdict } from "./compat/verdict.js";
 
-const dir = new URL("./compat/fixtures/", import.meta.url);
-export const FIXTURES = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+import { FIXTURES } from "./compat/load.js";
 
 test("twelve fixtures cover every case the release promises", () => {
   assert.equal(FIXTURES.length, 12);
