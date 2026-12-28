@@ -24,7 +24,8 @@
     "verify": "node bin/tugma-verify.js",
     "web": "node bin/serve-web.js",
     "demo": "node demo/run-demo.js",
-    "typecheck": "tsc -p test/types"
+    "typecheck": "tsc -p test/types",
+    "test:browser": "node test/compat/browser.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.2.0"
@@ -42,6 +43,7 @@
   ],
   "types": "./types/index.d.ts",
   "devDependencies": {
+    "playwright": "1.65.2",
     "typescript": "5.9.3"
   }
 }
